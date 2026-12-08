@@ -1,33 +1,29 @@
 @import "tailwindcss";
 
-@property --beam-angle {
-  syntax: "<angle>";
-  initial-value: 0deg;
-  inherits: false;
-}
-
 :root {
   color-scheme: dark;
-  --bg-void: #040710;
-  --bg-deep: #070b17;
-  --bg-elevated: #0c1324;
-  --bg-surface: rgba(15, 23, 42, 0.68);
-  --cyan-signal: #22d3ee;
-  --sky-signal: #38bdf8;
-  --indigo-signal: #818cf8;
-  --violet-signal: #c084fc;
-  --emerald-ok: #10b981;
-  --amber-warn: #f59e0b;
-  --rose-alert: #f43f5e;
-  --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
-  --ease-apple: cubic-bezier(0.25, 0.1, 0.25, 1);
+  --bg-carbon: #050507;
+  --bg-graphite: #0a0b0e;
+  --bg-surface: #0e1015;
+  --bg-elevated: #14171f;
+  --hairline: rgba(255, 255, 255, 0.08);
+  --hairline-strong: rgba(255, 255, 255, 0.14);
+  --text-primary: #f5f5f7;
+  --text-secondary: #a1a1aa;
+  --text-muted: #71717a;
+  --signal-ice: #7dd3fc;
+  --signal-ok: #34d399;
+  --signal-warn: #fbbf24;
+  --signal-alert: #ff453a;
+  --ease-expo: cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 html {
-  background-color: var(--bg-void);
-  color: #f1f5f9;
+  background-color: var(--bg-carbon);
+  color: var(--text-primary);
   font-family:
     "Inter",
+    "Plus Jakarta Sans",
     -apple-system,
     BlinkMacSystemFont,
     "SF Pro Display",
@@ -40,19 +36,18 @@ html {
   font-feature-settings: "cv02", "cv03", "cv04", "cv11";
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
-  scroll-behavior: smooth;
   overflow-x: clip;
 }
 
 body {
-  background-color: var(--bg-void);
+  background-color: var(--bg-carbon);
+  color: var(--text-primary);
   min-height: 100vh;
   overflow-x: clip;
-  selection-background-color: rgba(56, 189, 248, 0.28);
 }
 
 ::selection {
-  background: rgba(56, 189, 248, 0.28);
+  background: rgba(255, 255, 255, 0.18);
   color: #ffffff;
 }
 
@@ -68,81 +63,133 @@ body {
   font-variant-numeric: tabular-nums;
 }
 
-/* Tactile optical noise grain overlay */
-.optical-noise {
-  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='1'/%3E%3C/svg%3E");
-  opacity: 0.026;
+.font-serif-accent {
+  font-family: "Instrument Serif", Georgia, "Times New Roman", serif;
+  font-style: italic;
+  font-weight: 400;
+}
+
+/* Ultra-fine anodized film grain */
+.studio-grain {
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='1'/%3E%3C/svg%3E");
+  opacity: 0.022;
   pointer-events: none;
 }
 
-/* Architectural precision grid */
-.precision-grid {
-  background-size: 64px 64px;
-  background-image:
-    linear-gradient(to right, rgba(148, 163, 184, 0.045) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(148, 163, 184, 0.045) 1px, transparent 1px);
-  mask-image: radial-gradient(ellipse 85% 65% at 50% 25%, #000 35%, transparent 100%);
-  -webkit-mask-image: radial-gradient(ellipse 85% 65% at 50% 25%, #000 35%, transparent 100%);
-}
-
-/* Raycast × macOS Sequoia Liquid Satin Glass */
-.liquid-glass {
-  background: linear-gradient(
-    165deg,
-    rgba(19, 28, 50, 0.72) 0%,
-    rgba(10, 15, 29, 0.84) 100%
-  );
-  backdrop-filter: blur(28px) saturate(180%);
-  -webkit-backdrop-filter: blur(28px) saturate(180%);
-  box-shadow:
-    inset 0 1px 0 0 rgba(255, 255, 255, 0.12),
-    inset 0 0 0 1px rgba(255, 255, 255, 0.06),
-    0 24px 64px -16px rgba(0, 0, 0, 0.72);
-}
-
-.liquid-glass-pill {
+/* Metallic Studio-Lit Titanium Display Text */
+.text-titanium {
   background: linear-gradient(
     180deg,
-    rgba(22, 32, 56, 0.78) 0%,
-    rgba(12, 18, 34, 0.86) 100%
+    #ffffff 0%,
+    #f4f4f5 48%,
+    #9ca3af 100%
   );
-  backdrop-filter: blur(24px) saturate(185%);
-  -webkit-backdrop-filter: blur(24px) saturate(185%);
-  box-shadow:
-    inset 0 1px 0 0 rgba(255, 255, 255, 0.13),
-    inset 0 0 0 1px rgba(255, 255, 255, 0.075),
-    0 12px 32px -10px rgba(0, 0, 0, 0.65);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
 }
 
-/* Cursor-tracking spotlight card */
-.spotlight-card {
+.text-titanium-dim {
+  background: linear-gradient(
+    180deg,
+    #d4d4d8 0%,
+    #71717a 100%
+  );
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+/* Pure Ceramic White Primary Button (Apple / Linear / Vercel flagship aesthetic) */
+.btn-ceramic {
+  position: relative;
+  overflow: hidden;
+  border-radius: 9999px;
+  background: linear-gradient(180deg, #ffffff 0%, #e4e4e7 100%);
+  color: #050507;
+  box-shadow:
+    inset 0 1px 0 0 #ffffff,
+    0 1px 2px rgba(0, 0, 0, 0.4),
+    0 12px 32px -10px rgba(255, 255, 255, 0.28);
+  transition:
+    transform 0.35s var(--ease-expo),
+    box-shadow 0.35s var(--ease-expo),
+    filter 0.25s ease;
+}
+
+.btn-ceramic::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    105deg,
+    transparent 30%,
+    rgba(255, 255, 255, 0.65) 50%,
+    transparent 70%
+  );
+  transform: translateX(-120%);
+  transition: transform 0.7s var(--ease-expo);
+  pointer-events: none;
+}
+
+.btn-ceramic:hover {
+  box-shadow:
+    inset 0 1px 0 0 #ffffff,
+    0 16px 40px -10px rgba(255, 255, 255, 0.4);
+}
+
+.btn-ceramic:hover::after {
+  transform: translateX(120%);
+}
+
+/* Hairline Obsidian Ghost Button */
+.btn-obsidian {
+  border-radius: 9999px;
+  background: rgba(255, 255, 255, 0.04);
+  color: #f4f4f5;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  transition:
+    background-color 0.25s ease,
+    border-color 0.25s ease,
+    transform 0.35s var(--ease-expo);
+}
+
+.btn-obsidian:hover {
+  background: rgba(255, 255, 255, 0.09);
+  border-color: rgba(255, 255, 255, 0.24);
+}
+
+/* Machined Obsidian Panel with Monochrome Specular Cursor Rim */
+.instrument-panel {
   position: relative;
   background: linear-gradient(
-    165deg,
-    rgba(17, 25, 44, 0.68) 0%,
-    rgba(9, 14, 26, 0.88) 100%
+    180deg,
+    rgba(19, 20, 26, 0.85) 0%,
+    rgba(10, 11, 15, 0.94) 100%
   );
-  border-radius: 1.25rem;
+  border-radius: 20px;
   box-shadow:
     inset 0 1px 0 0 rgba(255, 255, 255, 0.09),
-    0 20px 50px -20px rgba(0, 0, 0, 0.7);
+    0 24px 60px -24px rgba(0, 0, 0, 0.85);
   overflow: hidden;
   transition:
-    transform 0.45s var(--ease-out-expo),
-    box-shadow 0.45s var(--ease-out-expo);
+    transform 0.45s var(--ease-expo),
+    box-shadow 0.45s var(--ease-expo);
 }
 
-.spotlight-card::before {
+.instrument-panel::before {
   content: "";
   position: absolute;
   inset: 0;
   border-radius: inherit;
   padding: 1px;
   background: radial-gradient(
-    520px circle at var(--mouse-x, -999px) var(--mouse-y, -999px),
-    rgba(56, 189, 248, 0.55),
-    rgba(129, 140, 248, 0.25) 38%,
-    rgba(255, 255, 255, 0.065) 70%
+    480px circle at var(--mouse-x, -999px) var(--mouse-y, -999px),
+    rgba(255, 255, 255, 0.32),
+    rgba(255, 255, 255, 0.09) 42%,
+    rgba(255, 255, 255, 0.055) 75%
   );
   -webkit-mask:
     linear-gradient(#fff 0 0) content-box,
@@ -153,148 +200,34 @@ body {
   z-index: 2;
 }
 
-.spotlight-card::after {
+.instrument-panel::after {
   content: "";
   position: absolute;
   inset: 0;
   border-radius: inherit;
   background: radial-gradient(
-    460px circle at var(--mouse-x, -999px) var(--mouse-y, -999px),
-    rgba(56, 189, 248, 0.075),
+    420px circle at var(--mouse-x, -999px) var(--mouse-y, -999px),
+    rgba(255, 255, 255, 0.035),
     transparent 65%
   );
   pointer-events: none;
   z-index: 1;
 }
 
-.spotlight-card:hover {
-  transform: translateY(-3px);
+/* Native macOS Sequoia Window Chrome */
+.macos-window {
+  background: linear-gradient(180deg, #111319 0%, #090a0e 100%);
+  border-radius: 20px;
+  border: 1px solid rgba(255, 255, 255, 0.11);
   box-shadow:
     inset 0 1px 0 0 rgba(255, 255, 255, 0.14),
-    0 28px 64px -18px rgba(8, 145, 178, 0.16),
-    0 24px 56px -20px rgba(0, 0, 0, 0.82);
+    0 0 0 1px rgba(0, 0, 0, 0.9),
+    0 50px 120px -24px rgba(0, 0, 0, 0.95),
+    0 0 140px -40px rgba(255, 255, 255, 0.07);
 }
 
-/* Rotating Conic Optical Beam CTA */
-.btn-beam {
-  position: relative;
-  isolation: isolate;
-  border-radius: 9999px;
-  background: linear-gradient(135deg, #0ea5e9 0%, #3b82f6 52%, #7c3aed 100%);
-  box-shadow:
-    0 0 0 1px rgba(255, 255, 255, 0.16) inset,
-    0 12px 32px -6px rgba(56, 189, 248, 0.42),
-    0 4px 14px -2px rgba(124, 58, 237, 0.35);
-  transition:
-    transform 0.35s var(--ease-out-expo),
-    box-shadow 0.35s var(--ease-out-expo),
-    filter 0.35s ease;
-}
-
-.btn-beam::before {
-  content: "";
-  position: absolute;
-  inset: -1.5px;
-  border-radius: inherit;
-  padding: 1.5px;
-  background: conic-gradient(
-    from var(--beam-angle),
-    transparent 0%,
-    transparent 62%,
-    #67e8f9 80%,
-    #e9d5ff 92%,
-    transparent 100%
-  );
-  -webkit-mask:
-    linear-gradient(#fff 0 0) content-box,
-    linear-gradient(#fff 0 0);
-  -webkit-mask-composite: xor;
-  mask-composite: exclude;
-  animation: spin-beam 3.8s linear infinite;
-  pointer-events: none;
-}
-
-.btn-beam:hover {
-  filter: brightness(1.07);
-  box-shadow:
-    0 0 0 1px rgba(255, 255, 255, 0.26) inset,
-    0 16px 42px -6px rgba(56, 189, 248, 0.58),
-    0 6px 20px -2px rgba(168, 85, 247, 0.45);
-}
-
-@keyframes spin-beam {
-  to {
-    --beam-angle: 360deg;
-  }
-}
-
-/* Signature Brand Gradient Text */
-.text-signal-gradient {
-  background: linear-gradient(
-    110deg,
-    #ffffff 12%,
-    #7dd3fc 46%,
-    #a5b4fc 74%,
-    #e9d5ff 96%
-  );
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
-}
-
-/* Oscilloscope live pulse stroke animation */
-.pulse-trace-animated {
-  stroke-dasharray: 900;
-  stroke-dashoffset: 900;
-  animation: draw-pulse 2.4s var(--ease-out-expo) forwards;
-}
-
-@keyframes draw-pulse {
-  to {
-    stroke-dashoffset: 0;
-  }
-}
-
-/* X-Ray Scanner Sweep inside Counterfeit Bento Card */
-@keyframes xray-sweep {
-  0%,
-  100% {
-    transform: translateX(-18%);
-    opacity: 0.55;
-  }
-  50% {
-    transform: translateX(118%);
-    opacity: 1;
-  }
-}
-
-.animate-xray-sweep {
-  animation: xray-sweep 4.6s cubic-bezier(0.45, 0.05, 0.55, 0.95) infinite;
-}
-
-/* Subtle floating radar breathe */
-@keyframes pulse-ring {
-  0% {
-    transform: scale(0.92);
-    opacity: 0.55;
-  }
-  70% {
-    transform: scale(1.35);
-    opacity: 0;
-  }
-  100% {
-    transform: scale(1.35);
-    opacity: 0;
-  }
-}
-
-.animate-pulse-ring {
-  animation: pulse-ring 2.6s cubic-bezier(0.16, 1, 0.3, 1) infinite;
-}
-
-/* Workbench 3D Perspective Container */
 .workbench-stage {
-  perspective: 1800px;
+  perspective: 2000px;
 }
 
 .workbench-window {
@@ -302,23 +235,66 @@ body {
   will-change: transform;
 }
 
-/* Custom sleek scrollbars */
+/* Editorial clip-mask line container */
+.line-mask {
+  overflow: hidden;
+  display: block;
+}
+
+/* Smooth hairline horizontal divider */
+.hairline-divider {
+  height: 1px;
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(255, 255, 255, 0.1) 20%,
+    rgba(255, 255, 255, 0.1) 80%,
+    transparent 100%
+  );
+}
+
+/* Traveling SVG Signal Photon */
+@keyframes photon-dash {
+  to {
+    stroke-dashoffset: -120;
+  }
+}
+
+.animate-photon {
+  stroke-dasharray: 14 106;
+  animation: photon-dash 2.2s linear infinite;
+}
+
+/* Subtle radar ring breathe */
+@keyframes radar-expand {
+  0% {
+    transform: scale(0.85);
+    opacity: 0.65;
+  }
+  100% {
+    transform: scale(1.7);
+    opacity: 0;
+  }
+}
+
+.animate-radar {
+  animation: radar-expand 2.8s var(--ease-expo) infinite;
+}
+
+/* Custom minimal scrollbar */
 ::-webkit-scrollbar {
-  width: 8px;
-  height: 8px;
+  width: 6px;
+  height: 6px;
 }
-
 ::-webkit-scrollbar-track {
-  background: #040710;
+  background: #050507;
 }
-
 ::-webkit-scrollbar-thumb {
-  background: rgba(148, 163, 184, 0.2);
+  background: rgba(255, 255, 255, 0.14);
   border-radius: 9999px;
 }
-
 ::-webkit-scrollbar-thumb:hover {
-  background: rgba(148, 163, 184, 0.36);
+  background: rgba(255, 255, 255, 0.28);
 }
 
 @media (prefers-reduced-motion: reduce) {

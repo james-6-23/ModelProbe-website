@@ -7,107 +7,274 @@ interface Props {
 
 const { locale } = Astro.props;
 const t = UI_COPY[locale].pipeline;
+const isZh = locale === 'zh';
 ---
 
-<section id="pipeline" class="relative scroll-mt-24 py-24 sm:py-32">
-  <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-    <div class="grid gap-12 lg:grid-cols-12 lg:gap-16">
-      <!-- Left Sticky Architectural HUD -->
-      <div class="lg:col-span-5">
-        <div class="lg:sticky lg:top-28">
-          <div class="font-mono-tech text-xs font-semibold tracking-[0.22em] text-cyan-300 uppercase">
-            {t.eyebrow}
-          </div>
-          <h2 class="mt-3 text-3xl font-extrabold tracking-tight text-white sm:text-4xl sm:leading-[1.15]">
-            {t.heading}
-          </h2>
-          <p class="mt-4 text-base leading-relaxed text-slate-300/85">
-            {t.desc}
-          </p>
+<section id="pipeline" class="relative scroll-mt-24 py-28 sm:py-36">
+  <div class="mx-auto max-w-6xl px-5 sm:px-8">
+    <!-- Quiet Editorial Section Header -->
+    <div class="max-w-2xl" data-reveal-group>
+      <div
+        data-reveal-item
+        class="font-mono-tech text-[11px] font-medium tracking-[0.22em] text-zinc-500 uppercase"
+      >
+        {t.eyebrow}
+      </div>
+      <h2
+        data-reveal-item
+        class="text-titanium mt-4 text-3xl font-bold tracking-[-0.035em] sm:text-5xl sm:leading-[1.1]"
+      >
+        {t.heading}
+      </h2>
+      <p data-reveal-item class="mt-4 text-[15px] leading-relaxed text-zinc-400 sm:text-base">
+        {t.desc}
+      </p>
+    </div>
 
-          <!-- Architectural Rust Engine Schematic Card -->
-          <div class="spotlight-card mt-8 rounded-2xl border border-white/[0.08] p-5">
-            <div class="flex items-center justify-between text-xs">
-              <span class="font-mono-tech font-semibold text-cyan-300">modelprobe-core</span>
-              <span class="font-mono-tech rounded-full bg-emerald-500/15 px-2.5 py-0.5 text-[10.5px] text-emerald-300">
-                tokio + reqwest + rustls
-              </span>
-            </div>
+    <!-- Split Scroll-Linked Architecture: Left Editorial Steps -> Right Sticky Morphing Instrument -->
+    <div class="mt-16 grid gap-12 lg:mt-20 lg:grid-cols-12 lg:items-start lg:gap-14">
+      <!-- Left: 4 Borderless Architectural Chapters -->
+      <div class="space-y-2 lg:col-span-5">
+        {
+          t.steps.map((step, idx) => (
+            <button
+              type="button"
+              data-stage-trigger={idx}
+              class:list={[
+                'group relative block w-full cursor-pointer border-t border-white/[0.08] py-8 pl-6 text-left transition-opacity duration-500',
+                idx === 0 ? 'opacity-100' : 'opacity-35 hover:opacity-75',
+              ]}
+            >
+              <!-- Active Left Hairline Laser Indicator -->
+              <span
+                data-stage-bar
+                aria-hidden="true"
+                class:list={[
+                  'absolute top-8 bottom-8 left-0 w-[2px] origin-top transition-transform duration-500',
+                  idx === 0 ? 'scale-y-100 bg-white' : 'scale-y-0 bg-white/20',
+                ]}
+              />
 
-            <div class="mt-4 space-y-2.5">
-              <div class="flex items-center justify-between rounded-xl border border-white/[0.06] bg-white/[0.025] px-3.5 py-2.5 text-xs">
-                <span class="text-slate-300">
-                  {locale === 'zh' ? 'WebView 前端 (React 18)' : 'WebView UI (React 18)'}
-                </span>
-                <span class="font-mono-tech text-[11px] text-slate-400">
-                  Tagged Union Ref Only
-                </span>
+              <div class="font-mono-tech flex items-center justify-between text-[11px] text-zinc-500">
+                <span>0{idx + 1} / 04</span>
+                <span>T+{step.time}</span>
               </div>
 
-              <div class="flex items-center justify-center gap-2 py-0.5 text-[11px] text-cyan-300/80">
-                <span class="h-[1px] w-10 bg-gradient-to-r from-transparent to-cyan-400/50"></span>
-                <span class="font-mono-tech">IPC Boundary · Plaintext Never Crosses</span>
-                <span class="h-[1px] w-10 bg-gradient-to-l from-transparent to-cyan-400/50"></span>
-              </div>
+              <h3 class="mt-3 text-lg font-semibold tracking-tight text-white sm:text-xl">
+                {step.title}
+              </h3>
 
-              <div class="rounded-xl border border-cyan-400/25 bg-gradient-to-r from-cyan-500/10 via-indigo-500/10 to-violet-500/10 px-3.5 py-3 text-xs">
-                <div class="flex items-center justify-between font-semibold text-white">
-                  <span>Rust Native Sandbox</span>
-                  <span class="font-mono-tech text-[11px] text-cyan-300">chmod 0700 / 0600</span>
-                </div>
-                <div class="font-mono-tech mt-1.5 text-[11px] text-slate-300">
-                  Clipboard Sniffer · tester_http · rusqlite · CLI
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
+              <p class="mt-2.5 text-sm leading-relaxed text-zinc-400">
+                {step.desc}
+              </p>
+            </button>
+          ))
+        }
       </div>
 
-      <!-- Right Scroll-Scrubbed 4-Stage Optical Signal Bus -->
-      <div data-pipeline-track class="relative pl-7 sm:pl-10 lg:col-span-7">
-        <!-- Base Vertical Bus Track -->
-        <div
-          aria-hidden="true"
-          class="absolute top-3 bottom-3 left-[11px] w-[2px] rounded-full bg-white/[0.08] sm:left-[15px]"
-        >
-          <div
-            data-pipeline-progress
-            class="h-full w-full origin-top rounded-full bg-gradient-to-b from-cyan-300 via-indigo-400 to-violet-400 shadow-[0_0_16px_rgba(34,211,238,0.75)]"
-          >
+      <!-- Right: Single Sticky Precision Instrument Viewport that Morphs with Scroll -->
+      <div class="lg:sticky lg:top-28 lg:col-span-7">
+        <div class="instrument-panel overflow-hidden border border-white/[0.09]">
+          <!-- Instrument Top Telemetry HUD -->
+          <div class="flex items-center justify-between border-b border-white/[0.07] bg-white/[0.015] px-5 py-3.5">
+            <div class="flex items-center gap-2.5">
+              <span class="h-1.5 w-1.5 rounded-full bg-white"></span>
+              <span class="font-mono-tech text-[11px] tracking-wider text-zinc-300 uppercase">
+                modelprobe-core · telemetry
+              </span>
+            </div>
+            <span id="stage-hud-time" class="font-mono-tech text-xs font-medium text-white">
+              T+00.05s
+            </span>
           </div>
-        </div>
 
-        <div class="space-y-8">
-          {
-            t.steps.map((step) => (
-              <article
-                data-pipeline-step
-                class="spotlight-card relative rounded-2xl border border-white/[0.08] p-5 sm:p-6"
-              >
-                <!-- Optical Node Dot on the Vertical Fiber -->
-                <span
-                  data-pipeline-dot
-                  aria-hidden="true"
-                  class=" -left-[23px] sm:-left-[31px] absolute top-7 h-3.5 w-3.5 rounded-full border-2 border-slate-950 bg-slate-600 transition-all duration-300"
-                />
+          <!-- Hairline Progress Scrubber -->
+          <div class="h-[1px] w-full bg-white/[0.06]">
+            <div
+              id="stage-hud-progress"
+              class="h-full bg-white transition-all duration-500 ease-out"
+              style="width: 25%"
+            >
+            </div>
+          </div>
 
-                <div class="flex flex-wrap items-center justify-between gap-2">
-                  <span class="font-mono-tech text-[11px] font-semibold tracking-wider text-indigo-300">
-                    {step.tag}
-                  </span>
-                  <span class="font-mono-tech rounded-full border border-cyan-400/30 bg-cyan-400/10 px-2.5 py-0.5 text-xs font-semibold text-cyan-200">
-                    T+{step.time}
-                  </span>
+          <!-- Morphing Visual Viewport (4 Overlapping Precision Panes) -->
+          <div class="relative min-h-[390px] p-6 sm:p-8">
+            <!-- STAGE 01 VISUAL: Smart Paste & Wrapped Key Stitching -->
+            <div
+              data-stage-visual="0"
+              class="absolute inset-0 flex flex-col justify-between p-6 transition-all duration-500 ease-out sm:p-8"
+            >
+              <div>
+                <div class="font-mono-tech text-[11px] text-zinc-500 uppercase">
+                  {isZh ? '原始杂乱剪贴板输入' : 'RAW MESSY CLIPBOARD'}
+                </div>
+                <div class="font-mono-tech mt-3 rounded-xl border border-white/[0.07] bg-black/50 p-4 text-xs leading-relaxed text-zinc-400">
+                  <div>https://api.relay.example/v1</div>
+                  <div>
+                    <span class="text-white">sk-rel-98f3a2c1d4e5</span>
+                    <span class="text-zinc-600"> ↵ (line break)</span>
+                  </div>
+                  <div>
+                    <span class="text-white">f6a7b8c9d0e1f2a3b4c5</span>
+                  </div>
+                </div>
+              </div>
+
+              <div class="my-4 flex items-center gap-3 text-[11px] text-zinc-500">
+                <span class="h-[1px] flex-1 bg-white/[0.08]"></span>
+                <span class="font-mono-tech text-zinc-300">Rust Clipboard Sniffer</span>
+                <span class="h-[1px] flex-1 bg-white/[0.08]"></span>
+              </div>
+
+              <div class="font-mono-tech space-y-2 rounded-xl border border-white/[0.11] bg-white/[0.03] p-4 text-xs">
+                <div class="flex items-center justify-between">
+                  <span class="text-zinc-500">host</span>
+                  <span class="text-white">api.relay.example</span>
+                </div>
+                <div class="flex items-center justify-between">
+                  <span class="text-zinc-500">auth_ref</span>
+                  <span class="text-emerald-400">EndpointAuth::Ephemeral(2 keys)</span>
+                </div>
+                <div class="flex items-center justify-between">
+                  <span class="text-zinc-500">webview_summary</span>
+                  <span class="text-zinc-300">sk-rel-98f3••••b4c5 (masked)</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- STAGE 02 VISUAL: 4-Protocol Concentric Zero-Token Radar -->
+            <div
+              data-stage-visual="1"
+              class="pointer-events-none absolute inset-0 flex translate-y-4 scale-[0.98] flex-col justify-between p-6 opacity-0 transition-all duration-500 ease-out sm:p-8"
+            >
+              <div class="flex items-center justify-between">
+                <span class="font-mono-tech text-[11px] text-zinc-500 uppercase">
+                  {isZh ? '四协议并行握手' : '4-PROTOCOL PARALLEL DISCOVERY'}
+                </span>
+                <span class="font-mono-tech text-xs text-emerald-400">0 tokens billed</span>
+              </div>
+
+              <!-- Concentric Radar Graphic -->
+              <div class="relative mx-auto my-3 flex h-44 w-44 items-center justify-center">
+                <div class="absolute inset-0 rounded-full border border-white/[0.07]"></div>
+                <div class="absolute inset-6 rounded-full border border-white/[0.1]"></div>
+                <div class="absolute inset-12 rounded-full border border-white/[0.16]"></div>
+                <div class="animate-radar absolute inset-12 rounded-full border border-white/30"></div>
+                <div class="font-mono-tech text-center">
+                  <div class="text-xl font-semibold text-white">4</div>
+                  <div class="text-[10px] text-zinc-500 uppercase">Protocols</div>
+                </div>
+              </div>
+
+              <div class="font-mono-tech grid grid-cols-2 gap-2.5 text-xs">
+                <div class="flex items-center justify-between rounded-lg border border-white/[0.09] bg-white/[0.03] px-3 py-2">
+                  <span class="text-white">OpenAI Chat</span>
+                  <span class="text-emerald-400">200 ✓</span>
+                </div>
+                <div class="flex items-center justify-between rounded-lg border border-white/[0.09] bg-white/[0.03] px-3 py-2">
+                  <span class="text-white">Anthropic</span>
+                  <span class="text-emerald-400">Tier 4 ✓</span>
+                </div>
+                <div class="flex items-center justify-between rounded-lg border border-white/[0.05] bg-black/30 px-3 py-2 text-zinc-500">
+                  <span>Responses</span>
+                  <span>404 ·</span>
+                </div>
+                <div class="flex items-center justify-between rounded-lg border border-white/[0.05] bg-black/30 px-3 py-2 text-zinc-500">
+                  <span>Gemini Native</span>
+                  <span>404 ·</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- STAGE 03 VISUAL: Adaptive Concurrency & Micro-Probes -->
+            <div
+              data-stage-visual="2"
+              class="pointer-events-none absolute inset-0 flex translate-y-4 scale-[0.98] flex-col justify-between p-6 opacity-0 transition-all duration-500 ease-out sm:p-8"
+            >
+              <div class="flex items-center justify-between">
+                <span class="font-mono-tech text-[11px] text-zinc-500 uppercase">
+                  {isZh ? '自适应并发调度与主动微探针' : 'BOUNDED CONCURRENCY & MICRO-PROBES'}
+                </span>
+                <span class="font-mono-tech text-xs text-zinc-300">concurrency: 1..=8</span>
+              </div>
+
+              <div class="space-y-3.5 py-2">
+                <div>
+                  <div class="font-mono-tech mb-1 flex justify-between text-xs">
+                    <span class="text-white">lane_01 · gpt-5.4</span>
+                    <span class="text-zinc-400">TTFT 264ms · 109.2 t/s</span>
+                  </div>
+                  <div class="h-1.5 w-full overflow-hidden rounded-full bg-white/[0.06]">
+                    <div class="h-full w-[88%] rounded-full bg-white"></div>
+                  </div>
                 </div>
 
-                <h3 class="mt-2.5 text-lg font-bold text-white sm:text-xl">{step.title}</h3>
-                <p class="mt-2 text-sm leading-relaxed text-slate-300/85">{step.desc}</p>
+                <div>
+                  <div class="font-mono-tech mb-1 flex justify-between text-xs">
+                    <span class="text-white">lane_02 · deepseek-r1</span>
+                    <span class="text-amber-300">429 Retry-After: 1s → Backoff ✓</span>
+                  </div>
+                  <div class="h-1.5 w-full overflow-hidden rounded-full bg-white/[0.06]">
+                    <div class="h-full w-[64%] rounded-full bg-amber-300/80"></div>
+                  </div>
+                </div>
 
-                <pre class="font-mono-tech mt-4 overflow-x-auto rounded-xl border border-white/[0.07] bg-slate-950/80 px-3.5 py-3 text-[11.5px] leading-relaxed text-cyan-200/90">{step.code}</pre>
-              </article>
-            ))
-          }
+                <div>
+                  <div class="font-mono-tech mb-1 flex justify-between text-xs">
+                    <span class="text-white">lane_03 · claude-opus-4-6</span>
+                    <span class="text-[#ff453a]">Anomaly Flagged</span>
+                  </div>
+                  <div class="h-1.5 w-full overflow-hidden rounded-full bg-white/[0.06]">
+                    <div class="h-full w-[94%] rounded-full bg-[#ff453a]"></div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="font-mono-tech grid grid-cols-4 gap-2 border-t border-white/[0.07] pt-4 text-center text-[11px]">
+                <div class="rounded-lg bg-white/[0.04] py-2 text-zinc-200">Vision ✓</div>
+                <div class="rounded-lg bg-white/[0.04] py-2 text-zinc-200">Tools ✓</div>
+                <div class="rounded-lg bg-white/[0.04] py-2 text-zinc-200">Reasoning ✓</div>
+                <div class="rounded-lg bg-white/[0.04] py-2 text-zinc-200">JSON ✓</div>
+              </div>
+            </div>
+
+            <!-- STAGE 04 VISUAL: Counterfeit Verdict & Local SQLite Lock -->
+            <div
+              data-stage-visual="3"
+              class="pointer-events-none absolute inset-0 flex translate-y-4 scale-[0.98] flex-col justify-between p-6 opacity-0 transition-all duration-500 ease-out sm:p-8"
+            >
+              <div class="flex items-center justify-between">
+                <span class="font-mono-tech text-[11px] text-[#ff453a] uppercase">
+                  COUNTERFEIT MODEL DETECTED
+                </span>
+                <span class="font-mono-tech text-[11px] text-zinc-500">EXIT 1 (--strict)</span>
+              </div>
+
+              <div class="my-3 rounded-xl border border-[#ff453a]/35 bg-[#ff453a]/[0.06] p-5">
+                <div class="font-mono-tech flex items-center justify-between text-xs">
+                  <span class="text-zinc-400">requested</span>
+                  <span class="text-white line-through">claude-opus-4-6</span>
+                </div>
+                <div class="font-mono-tech mt-2.5 flex items-center justify-between text-sm font-semibold">
+                  <span class="text-rose-300">wire_returned</span>
+                  <span class="text-[#ff453a]">claude-3-haiku-20240307</span>
+                </div>
+                <p class="mt-3 border-t border-[#ff453a]/20 pt-3 text-xs text-zinc-300">
+                  {
+                    isZh
+                      ? '身份探针回复：“我是 Claude 3 Haiku，由 Anthropic 训练的快速轻量模型。”'
+                      : 'Identity reply: "I am Claude 3 Haiku, a fast compact model by Anthropic."'
+                  }
+                </p>
+              </div>
+
+              <div class="font-mono-tech flex items-center justify-between rounded-xl border border-white/[0.07] bg-black/45 px-4 py-3 text-[11px] text-zinc-400">
+                <span>modelprobe.sqlite (chmod 0600)</span>
+                <span class="text-white">Markdown / Telegram Ready</span>
+              </div>
+            </div>
+          </div>
         </div>
       </div>
     </div>

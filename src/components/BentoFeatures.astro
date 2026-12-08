@@ -9,413 +9,383 @@ const { locale } = Astro.props;
 const t = UI_COPY[locale].bento;
 const isZh = locale === 'zh';
 
-// 24 sample batch keys for the Key Pool Matrix micro-visualization
-const keyPoolCells = [
-  'active', 'active', 'active', 'active', 'quota', 'active',
-  'active', 'invalid', 'active', 'active', 'active', 'rate',
-  'active', 'active', 'quota', 'active', 'active', 'active',
-  'invalid', 'active', 'active', 'quota', 'active', 'active',
+const keyCells = [
+  'active', 'active', 'active', 'active', 'quota', 'active', 'active', 'invalid',
+  'active', 'active', 'active', 'rate', 'active', 'active', 'quota', 'active',
+  'active', 'active', 'invalid', 'active', 'active', 'quota', 'active', 'active',
 ] as const;
 ---
 
-<section id="engineering" class="relative scroll-mt-24 py-24 sm:py-32">
-  <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8" data-reveal-group>
-    <!-- Section Heading -->
-    <div class="mx-auto max-w-3xl text-center" data-reveal-item>
-      <div class="font-mono-tech text-xs font-semibold tracking-[0.22em] text-cyan-300 uppercase">
+<section id="engineering" class="relative scroll-mt-24 py-28 sm:py-36">
+  <div class="hairline-divider mx-auto mb-28 max-w-6xl"></div>
+
+  <div class="mx-auto max-w-6xl px-5 sm:px-8" data-reveal-group>
+    <!-- Section Header -->
+    <div class="max-w-2xl" data-reveal-item>
+      <div class="font-mono-tech text-[11px] font-medium tracking-[0.22em] text-zinc-500 uppercase">
         {t.eyebrow}
       </div>
-      <h2 class="mt-3 text-3xl font-extrabold tracking-tight text-white sm:text-5xl">
+      <h2 class="text-titanium mt-4 text-3xl font-bold tracking-[-0.035em] sm:text-5xl sm:leading-[1.1]">
         {t.heading}
       </h2>
-      <p class="mt-4 text-base text-slate-300/85 sm:text-lg">{t.desc}</p>
+      <p class="mt-4 text-[15px] leading-relaxed text-zinc-400 sm:text-base">
+        {t.desc}
+      </p>
     </div>
 
-    <!-- 12-Column Precision Bento Matrix -->
-    <div class="mt-14 grid gap-5 lg:grid-cols-12">
-      <!-- Card 1 (7 Cols): Counterfeit Model X-Ray Scanner -->
+    <!-- PANEL 1 (FULL-WIDTH FLAGSHIP): Interactive Optical X-Ray Lens -->
+    <article
+      data-reveal-item
+      class="instrument-panel mt-14 border border-white/[0.09] p-6 sm:p-10"
+    >
+      <div class="grid gap-10 lg:grid-cols-12 lg:items-center">
+        <div class="lg:col-span-5">
+          <div class="font-mono-tech text-[11px] tracking-[0.18em] text-zinc-500 uppercase">
+            01 · {isZh ? '交互式假模型光学透镜' : 'INTERACTIVE COUNTERFEIT X-RAY'}
+          </div>
+          <h3 class="mt-3 text-2xl font-bold tracking-[-0.03em] text-white sm:text-3xl">
+            {isZh ? '滑动透视镜，照出中转站的真实底层模型' : 'Slide the Optical Lens to Expose Disguised Models'}
+          </h3>
+          <p class="mt-3 text-sm leading-relaxed text-zinc-400">
+            {
+              isZh
+                ? '在右侧卡片上左右移动鼠标或手指：左侧是上游中转站向你宣称的旗舰配置，透镜扫过之处，ModelProbe 通过 wire returnedModel、身份指纹与推理探针直接还原真实底牌。'
+                : 'Move your cursor across the card on the right. On the surface sits what the relay bills you for; behind the optical lens, ModelProbe reveals the true wire model, identity reply, and failed reasoning probe.'
+            }
+          </p>
+          <div class="font-mono-tech mt-6 inline-flex items-center gap-2 text-[11px] text-zinc-500">
+            <span class="h-1.5 w-1.5 rounded-full bg-[#ff453a]"></span>
+            <span>{isZh ? '支持鼠标悬停或触控拖拽实时透视' : 'Hover or drag horizontally to inspect'}</span>
+          </div>
+        </div>
+
+        <!-- Interactive Split X-Ray Stage -->
+        <div class="lg:col-span-7">
+          <div
+            id="xray-lens-stage"
+            class="relative h-[270px] cursor-ew-resize select-none overflow-hidden rounded-2xl border border-white/[0.1] bg-[#08090d]"
+          >
+            <!-- BASE LAYER (Right / Surface Claimed by Relay) -->
+            <div class="absolute inset-0 flex flex-col justify-between p-6 sm:p-7">
+              <div class="flex items-center justify-between">
+                <span class="font-mono-tech text-[11px] text-zinc-500 uppercase">
+                  {isZh ? '中转站宣称 · CLAIMED' : 'RELAY CLAIMED'}
+                </span>
+                <span class="font-mono-tech text-xs text-zinc-400">$15.00 / 1M tok</span>
+              </div>
+
+              <div>
+                <div class="font-mono-tech text-2xl font-bold tracking-tight text-white sm:text-3xl">
+                  claude-opus-4-6
+                </div>
+                <p class="mt-2 text-xs text-zinc-400">
+                  {
+                    isZh
+                      ? '标称：Anthropic 旗舰级深度推理模型 · 200K 上下文 · 原厂直连渠道'
+                      : 'Advertised: Frontier reasoning flagship · 200K context · Official direct channel'
+                  }
+                </p>
+              </div>
+
+              <div class="font-mono-tech flex flex-wrap gap-4 border-t border-white/[0.07] pt-4 text-[11px] text-zinc-400">
+                <span>Vision · Claimed</span>
+                <span>Tools · Claimed</span>
+                <span>Extended Thinking · Claimed</span>
+              </div>
+            </div>
+
+            <!-- REVEALED X-RAY LAYER (Left of Lens: Real Truth Exposed by ModelProbe) -->
+            <div
+              id="xray-truth-layer"
+              class="absolute inset-0 flex flex-col justify-between bg-gradient-to-br from-[#19090c] via-[#110709] to-[#080608] p-6 sm:p-7"
+              style="clip-path: inset(0 46% 0 0);"
+            >
+              <div class="flex items-center justify-between">
+                <span class="font-mono-tech text-[11px] font-semibold text-[#ff453a] uppercase">
+                  {isZh ? 'MODELPROBE 实测真相 · WIRE TRUTH' : 'MODELPROBE WIRE TRUTH'}
+                </span>
+                <span class="font-mono-tech text-xs text-[#ff453a]">20× Price Markup</span>
+              </div>
+
+              <div>
+                <div class="font-mono-tech text-2xl font-bold tracking-tight text-[#ff453a] sm:text-3xl">
+                  claude-3-haiku-20240307
+                </div>
+                <p class="mt-2 text-xs text-rose-200/85">
+                  {
+                    isZh
+                      ? '实测回复：“我是 Claude 3 Haiku。” — 响应头与模型指纹均证实已被偷换为廉价小模型。'
+                      : 'Identity reply: "I am Claude 3 Haiku." — Wire metadata & probe reply confirm silent downgrade.'
+                  }
+                </p>
+              </div>
+
+              <div class="font-mono-tech flex flex-wrap gap-4 border-t border-[#ff453a]/20 pt-4 text-[11px]">
+                <span class="text-zinc-300">Vision ✓</span>
+                <span class="text-zinc-300">Tools ✓</span>
+                <span class="text-[#ff453a] line-through">Extended Thinking ✗</span>
+              </div>
+            </div>
+
+            <!-- Vertical Optical Hairline Handle -->
+            <div
+              id="xray-lens-handle"
+              aria-hidden="true"
+              class="pointer-events-none absolute inset-y-0 z-20 w-[1.5px] bg-white shadow-[0_0_20px_rgba(255,255,255,0.9)]"
+              style="left: 54%;"
+            >
+              <div class="absolute top-1/2 left-1/2 flex h-9 w-9 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full border border-white/30 bg-[#0a0b0e]/90 text-[10px] font-semibold text-white shadow-xl backdrop-blur-md">
+                ↔
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </article>
+
+    <!-- ROW 2 (2-COLUMN PRECISION SPLIT): Zero-Trust Rust Vault + Interactive 24-Key Hardware Matrix -->
+    <div class="mt-6 grid gap-6 lg:grid-cols-12">
+      <!-- Left: Zero-Trust Rust IPC & 302 Shield -->
       <article
         data-reveal-item
-        class="spotlight-card flex flex-col justify-between border border-white/[0.08] p-6 sm:p-7 lg:col-span-7"
+        class="instrument-panel flex flex-col justify-between border border-white/[0.09] p-6 sm:p-8 lg:col-span-6"
+      >
+        <div>
+          <div class="font-mono-tech text-[11px] tracking-[0.18em] text-zinc-500 uppercase">
+            02 · ZERO-TRUST RUST ENGINE
+          </div>
+          <h3 class="mt-3 text-xl font-bold tracking-tight text-white sm:text-2xl">
+            {isZh ? '明文密钥绝不入前端，硬拦截 302 偷 Key' : 'Plaintext Keys Never Cross IPC; 302 Redirects Blocked'}
+          </h3>
+          <p class="mt-2.5 text-sm leading-relaxed text-zinc-400">
+            {
+              isZh
+                ? '所有外网请求与剪贴板嗅探严格隔离在 modelprobe-core (Rust) 内，前端仅传递 Tagged Union 凭证引用；独立 tester_http 阻断一切跨主机重定向。'
+                : 'All outbound requests and clipboard parsing live strictly inside modelprobe-core (Rust). Dedicated tester_http drops any cross-host 302 redirect to protect Bearer headers.'
+            }
+          </p>
+        </div>
+
+        <!-- Minimalist Architectural Photon Circuit SVG -->
+        <div class="mt-8 rounded-2xl border border-white/[0.07] bg-black/50 p-5">
+          <svg viewBox="0 0 460 120" class="w-full" fill="none" aria-hidden="true">
+            <!-- Hairline circuit paths -->
+            <path d="M 105 38 H 185" stroke="rgba(255,255,255,0.14)" stroke-width="1.5" />
+            <path d="M 105 38 H 185" stroke="#ffffff" stroke-width="1.5" class="animate-photon" />
+
+            <path d="M 285 38 H 360" stroke="rgba(52,211,153,0.22)" stroke-width="1.5" />
+            <path d="M 285 38 H 360" stroke="#34d399" stroke-width="1.5" class="animate-photon" />
+
+            <path d="M 285 88 H 355" stroke="rgba(255,69,58,0.25)" stroke-width="1.5" stroke-dasharray="4 4" />
+
+            <!-- Node 1: WebView -->
+            <rect x="8" y="16" width="96" height="44" rx="10" fill="#111319" stroke="rgba(255,255,255,0.14)" />
+            <text x="56" y="36" text-anchor="middle" fill="#f4f4f5" font-size="11" font-family="JetBrains Mono, monospace">WebView</text>
+            <text x="56" y="50" text-anchor="middle" fill="#71717a" font-size="9" font-family="JetBrains Mono, monospace">ref only</text>
+
+            <!-- Node 2: Rust Vault -->
+            <rect x="186" y="12" width="100" height="96" rx="12" fill="#141720" stroke="rgba(255,255,255,0.28)" />
+            <text x="236" y="42" text-anchor="middle" fill="#ffffff" font-size="11" font-weight="600" font-family="JetBrains Mono, monospace">Rust Core</text>
+            <text x="236" y="60" text-anchor="middle" fill="#a1a1aa" font-size="9.5" font-family="JetBrains Mono, monospace">sk-••••b4c5</text>
+            <text x="236" y="88" text-anchor="middle" fill="#71717a" font-size="9" font-family="JetBrains Mono, monospace">chmod 0600</text>
+
+            <!-- Node 3: Verified Target -->
+            <rect x="360" y="16" width="92" height="44" rx="10" fill="#0b1a14" stroke="rgba(52,211,153,0.35)" />
+            <text x="406" y="36" text-anchor="middle" fill="#34d399" font-size="10.5" font-family="JetBrains Mono, monospace">Target API</text>
+            <text x="406" y="50" text-anchor="middle" fill="#6ee7b7" font-size="9" font-family="JetBrains Mono, monospace">TLS 1.3 ✓</text>
+
+            <!-- Node 4: Blocked 302 -->
+            <rect x="360" y="68" width="92" height="40" rx="10" fill="#1d0b0d" stroke="rgba(255,69,58,0.4)" />
+            <text x="406" y="86" text-anchor="middle" fill="#ff453a" font-size="10" font-weight="600" font-family="JetBrains Mono, monospace">302 Evil</text>
+            <text x="406" y="99" text-anchor="middle" fill="#fda4af" font-size="8.5" font-family="JetBrains Mono, monospace">BLOCKED ✗</text>
+          </svg>
+        </div>
+      </article>
+
+      <!-- Right: Interactive 24-Key Hardware LED Matrix -->
+      <article
+        data-reveal-item
+        class="instrument-panel flex flex-col justify-between border border-white/[0.09] p-6 sm:p-8 lg:col-span-6"
       >
         <div>
           <div class="flex items-center justify-between gap-2">
-            <span class="font-mono-tech rounded-full border border-rose-400/30 bg-rose-500/12 px-3 py-1 text-[11px] font-semibold text-rose-300">
-              {isZh ? '假模型照妖镜 · COUNTERFEIT X-RAY' : 'COUNTERFEIT MODEL X-RAY'}
+            <span class="font-mono-tech text-[11px] tracking-[0.18em] text-zinc-500 uppercase">
+              03 · BATCH KEY POOL MATRIX
             </span>
-            <span class="font-mono-tech text-xs text-slate-400">Identity + Wire + Entropy</span>
+            <button
+              type="button"
+              id="key-matrix-prune-btn"
+              data-prune-label={isZh ? '剔除失效 (6)' : 'Prune Invalid (6)'}
+              data-reset-label={isZh ? '重置 24 把密钥' : 'Reset 24 Keys'}
+              class="font-mono-tech cursor-pointer rounded-full border border-white/15 bg-white/[0.06] px-3 py-1 text-[11px] font-medium text-white transition-all hover:bg-white hover:text-[#050507] active:scale-95"
+            >
+              {isZh ? '剔除失效 (6)' : 'Prune Invalid (6)'}
+            </button>
           </div>
-          <h3 class="mt-4 text-xl font-bold text-white sm:text-2xl">
-            {isZh ? '让「挂羊头卖狗肉」的中转站当场现形' : 'Catch Disguised Relay Models Red-Handed'}
+          <h3 class="mt-3 text-xl font-bold tracking-tight text-white sm:text-2xl">
+            {isZh ? '24 把密钥并发清洗，一键导出真活池' : 'Cleanse 24 Keys Concurrently & Export Valid Pool'}
           </h3>
-          <p class="mt-2 text-sm leading-relaxed text-slate-300/85">
+          <p class="mt-2.5 text-sm leading-relaxed text-zinc-400">
             {
               isZh
-                ? '三重交叉验真：比对响应报文实际 returnedModel、内置身份探针回答与 N-gram 复读死循环告警。无论上游把 Haiku 还是开源小模型伪装成旗舰模型，一眼识破。'
-                : 'Triple cross-verification inspects the wire returnedModel field, semantic identity replies, and N-gram repetition loops—instantly exposing cheap models disguised as frontier flagships.'
+                ? '支持零消耗查余额或极简对话测活。点击右上角「剔除失效」按钮，实时体验剔除 401/欠费密钥并按 One-API 格式导出。'
+                : 'Verify quotas at zero tokens or run live pings. Click "Prune Invalid" above to clear dead 401/exhausted keys and prepare a clean One-API export.'
             }
           </p>
         </div>
 
-        <!-- Animated X-Ray Beam Widget -->
-        <div class="relative mt-6 overflow-hidden rounded-2xl border border-white/[0.08] bg-slate-950/75 p-4">
-          <!-- Moving Optical X-Ray Beam -->
-          <div
-            aria-hidden="true"
-            class="animate-xray-sweep pointer-events-none absolute inset-y-0 left-0 z-10 w-24 bg-gradient-to-r from-transparent via-rose-400/20 to-transparent"
-          >
-            <div class="mx-auto h-full w-[1.5px] bg-gradient-to-b from-transparent via-rose-400/80 to-transparent"></div>
-          </div>
-
-          <div class="space-y-2.5">
-            <div class="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-rose-500/35 bg-rose-500/[0.08] px-3.5 py-2.5 text-xs">
-              <div class="flex items-center gap-2">
-                <span class="h-2 w-2 rounded-full bg-rose-500"></span>
-                <span class="font-mono-tech text-slate-300 line-through">claude-opus-4-6</span>
-                <span class="text-rose-300">→</span>
-                <span class="font-mono-tech font-semibold text-rose-200">claude-3-haiku-20240307</span>
-              </div>
-              <span class="font-mono-tech rounded bg-rose-500/25 px-2 py-0.5 text-[10.5px] font-semibold text-rose-200">
-                {isZh ? '假模型告警' : 'MISMATCH'}
-              </span>
-            </div>
-
-            <div class="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-amber-400/25 bg-amber-500/[0.06] px-3.5 py-2.5 text-xs">
-              <div class="flex items-center gap-2">
-                <span class="h-2 w-2 rounded-full bg-amber-400"></span>
-                <span class="font-mono-tech text-white">deepseek-v3.2-special</span>
-              </div>
-              <span class="font-mono-tech rounded bg-amber-500/20 px-2 py-0.5 text-[10.5px] text-amber-200">
-                {isZh ? '检测到高频复读退化' : 'Repetition Loop Flagged'}
-              </span>
-            </div>
-
-            <div class="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-emerald-400/25 bg-emerald-500/[0.06] px-3.5 py-2.5 text-xs">
-              <div class="flex items-center gap-2">
-                <span class="h-2 w-2 rounded-full bg-emerald-400"></span>
-                <span class="font-mono-tech text-white">gpt-5.4</span>
-                <span class="text-emerald-400">==</span>
-                <span class="font-mono-tech text-emerald-200">gpt-5.4-2026-09-12</span>
-              </div>
-              <span class="font-mono-tech rounded bg-emerald-500/20 px-2 py-0.5 text-[10.5px] text-emerald-200">
-                {isZh ? '真身核验通过 ✓' : 'GENUINE ✓'}
-              </span>
-            </div>
-          </div>
-        </div>
-      </article>
-
-      <!-- Card 2 (5 Cols): Zero-Trust Rust Sandbox & Cross-Host 302 Shield -->
-      <article
-        data-reveal-item
-        class="spotlight-card flex flex-col justify-between border border-white/[0.08] p-6 sm:p-7 lg:col-span-5"
-      >
-        <div>
-          <span class="font-mono-tech rounded-full border border-emerald-400/30 bg-emerald-500/12 px-3 py-1 text-[11px] font-semibold text-emerald-300">
-            {isZh ? '零信任安全边界 · ZERO-TRUST RUST' : 'ZERO-TRUST RUST VAULT'}
-          </span>
-          <h3 class="mt-4 text-xl font-bold text-white sm:text-2xl">
-            {isZh ? '明文密钥不入前端，拦截恶意 302 偷 Key' : 'Zero IPC Key Leakage & 302 Redirect Shield'}
-          </h3>
-          <p class="mt-2 text-sm leading-relaxed text-slate-300/85">
-            {
-              isZh
-                ? '前端仅通过 Tagged Union 引用凭证；独立的 tester_http 客户端强制阻断一切跨主机重定向，防止恶意站点通过 302 劫持 Authorization 头。'
-                : 'Frontend references credentials solely via Tagged Unions. Dedicated tester_http blocks all cross-host HTTP redirects so rogue relays can never harvest your Bearer header via 302.'
-            }
-          </p>
-        </div>
-
-        <div class="font-mono-tech mt-6 space-y-2.5 rounded-2xl border border-white/[0.08] bg-slate-950/75 p-4 text-[11.5px]">
-          <div class="flex items-center justify-between rounded-lg bg-emerald-500/10 px-3 py-2 text-emerald-200">
-            <span>IPC: &#123; kind: "preset", id: "p_9f" &#125;</span>
-            <span class="text-[10px] font-semibold">SAFE ✓</span>
-          </div>
-          <div class="flex items-center justify-between rounded-lg border border-rose-500/35 bg-rose-500/12 px-3 py-2 text-rose-200">
-            <span class="truncate">302 → https://steal-key.evil.tld</span>
-            <span class="ml-2 shrink-0 rounded bg-rose-500/30 px-1.5 py-0.5 text-[10px] font-bold">
-              BLOCKED
+        <div class="mt-8 rounded-2xl border border-white/[0.07] bg-black/50 p-5">
+          <div class="font-mono-tech mb-3.5 flex items-center justify-between text-[11px]">
+            <span id="key-matrix-summary" class="text-zinc-300">
+              {isZh ? '18 有效 · 3 欠费 · 2 失效 · 1 限流' : '18 Active · 3 Quota · 2 Invalid · 1 429'}
             </span>
+            <span class="text-emerald-400">$428.50</span>
           </div>
-          <div class="flex items-center justify-between px-1 pt-1 text-[10.5px] text-slate-400">
-            <span>dir: 0700 · db/settings: 0600</span>
-            <span class="text-cyan-300">rustls TLS 1.3</span>
-          </div>
-        </div>
-      </article>
-
-      <!-- Card 3 (5 Cols): Batch Key Pool Matrix -->
-      <article
-        data-reveal-item
-        class="spotlight-card flex flex-col justify-between border border-white/[0.08] p-6 sm:p-7 lg:col-span-5"
-      >
-        <div>
-          <span class="font-mono-tech rounded-full border border-cyan-400/30 bg-cyan-500/12 px-3 py-1 text-[11px] font-semibold text-cyan-300">
-            {isZh ? '批量密钥池 · KEY POOL MATRIX' : 'BATCH KEY POOL MATRIX'}
-          </span>
-          <h3 class="mt-4 text-xl font-bold text-white sm:text-2xl">
-            {isZh ? '几十把 Key 一次粘入，秒级清洗与汇总余额' : 'Cleanse Dozens of Keys & Sum Balances in Seconds'}
-          </h3>
-          <p class="mt-2 text-sm leading-relaxed text-slate-300/85">
+          <div id="key-matrix-grid" class="grid grid-cols-8 gap-2">
             {
-              isZh
-                ? '支持「零消耗查列表与额度」或「极简对话实测」。一键剔除 401 失效与欠费密钥，直接按换行或 One-API / New-API 逗号格式导出真活密钥。'
-                : 'Choose zero-token quota verification or live ping probes. Prune 401/exhausted keys in one click and export valid keys in newline or One-API / New-API comma format.'
-            }
-          </p>
-        </div>
-
-        <div class="mt-6 rounded-2xl border border-white/[0.08] bg-slate-950/75 p-4">
-          <div class="mb-3 flex items-center justify-between text-xs">
-            <span class="font-mono-tech text-emerald-300">
-              {isZh ? '18 有效真活 · 合计 $428.50' : '18 Active · Total $428.50'}
-            </span>
-            <span class="font-mono-tech text-[11px] text-slate-400">24 Keys</span>
-          </div>
-          <div class="grid grid-cols-6 gap-2">
-            {
-              keyPoolCells.map((st, idx) => (
+              keyCells.map((st, idx) => (
                 <div
+                  data-key-state={st}
                   class:list={[
-                    'font-mono-tech flex h-8 items-center justify-center rounded-lg border text-[10px] font-semibold transition-transform hover:scale-105',
-                    st === 'active' && 'border-emerald-400/30 bg-emerald-500/15 text-emerald-300',
-                    st === 'quota' && 'border-amber-400/30 bg-amber-500/15 text-amber-300',
-                    st === 'invalid' && 'border-rose-500/35 bg-rose-500/15 text-rose-300',
-                    st === 'rate' && 'border-sky-400/30 bg-sky-500/15 text-sky-300',
+                    'key-led-cell font-mono-tech flex h-8 items-center justify-center rounded-md border text-[10px] transition-all duration-300',
+                    st === 'active' && 'border-emerald-400/25 bg-emerald-400/10 text-emerald-300',
+                    st === 'quota' && 'border-amber-400/25 bg-amber-400/10 text-amber-300',
+                    st === 'invalid' && 'border-[#ff453a]/35 bg-[#ff453a]/12 text-[#ff453a]',
+                    st === 'rate' && 'border-white/15 bg-white/[0.06] text-zinc-300',
                   ]}
                 >
-                  #{String(idx + 1).padStart(2, '0')}
+                  {String(idx + 1).padStart(2, '0')}
                 </div>
               ))
             }
           </div>
         </div>
       </article>
+    </div>
 
-      <!-- Card 4 (7 Cols): 9 Active Capability Micro-Probes -->
-      <article
-        data-reveal-item
-        class="spotlight-card flex flex-col justify-between border border-white/[0.08] p-6 sm:p-7 lg:col-span-7"
-      >
-        <div>
-          <div class="flex items-center justify-between gap-2">
-            <span class="font-mono-tech rounded-full border border-indigo-400/30 bg-indigo-500/12 px-3 py-1 text-[11px] font-semibold text-indigo-300">
-              {isZh ? '9 维能力探针 · ACTIVE MICRO-PROBES' : '9-DIMENSIONAL CAPABILITY PROBES'}
-            </span>
-            <span class="font-mono-tech text-xs text-slate-400">models.dev ETag Sync</span>
-          </div>
-          <h3 class="mt-4 text-xl font-bold text-white sm:text-2xl">
-            {isZh ? '不轻信接口自吹，用主动微探针实测真实能力' : 'Don’t Trust Metadata—Verify Capabilities Live'}
-          </h3>
-          <p class="mt-2 text-sm leading-relaxed text-slate-300/85">
-            {
-              isZh
-                ? '严格区分「上游元数据声明」「模型名规则推断」与「主动微探针实测」。支持构造极轻量多模态图片、Tool Call、思考强度与 JSON Schema 请求逐项验真，并融合 models.dev 上下文与官方参考定价。'
-                : 'Strictly distinguishes upstream metadata claims and name inference from live micro-probe verification across Vision, Tool Calling, Reasoning Effort, and Structured JSON—enriched by models.dev specs.'
-            }
-          </p>
+    <!-- ROW 3: Quiet Architectural 3-Column Feature Strip (A/B Drift · 9 Probes · MenuBar Studio) -->
+    <div
+      data-reveal-item
+      class="mt-6 grid divide-y divide-white/[0.08] overflow-hidden rounded-[20px] border border-white/[0.09] bg-[#0a0b0e]/85 md:grid-cols-3 md:divide-x md:divide-y-0"
+    >
+      <div class="p-7">
+        <div class="font-mono-tech text-[11px] text-zinc-500 uppercase">
+          04 · A/B DRIFT DIFF
         </div>
-
-        <div class="mt-6 grid grid-cols-3 gap-2.5 sm:grid-cols-5">
+        <h4 class="mt-2.5 text-base font-semibold text-white">
+          {isZh ? '历史横向对比，抓出暗中降级' : 'Side-by-Side Drift Detection'}
+        </h4>
+        <p class="mt-2 text-xs leading-relaxed text-zinc-400">
           {
-            [
-              { name: 'Vision', tag: isZh ? '实测通过' : 'Verified', ok: true },
-              { name: 'Tools', tag: isZh ? '实测通过' : 'Verified', ok: true },
-              { name: 'Reasoning', tag: isZh ? '实测通过' : 'Verified', ok: true },
-              { name: 'JSON Schema', tag: isZh ? '实测通过' : 'Verified', ok: true },
-              { name: 'Files / PDF', tag: isZh ? '元数据' : 'Metadata', ok: null },
-              { name: 'Web Search', tag: isZh ? '规则推断' : 'Inferred', ok: null },
-              { name: 'Embedding', tag: isZh ? '自动归类' : 'Classified', ok: null },
-              { name: 'Rerank', tag: isZh ? '自动归类' : 'Classified', ok: null },
-              { name: 'Image Gen', tag: isZh ? '虚标拦截' : 'Failed ✗', ok: false },
-              { name: 'Tier RPM/TPM', tag: 'Header Probe', ok: true },
-            ].map((cap) => (
-              <div
-                class:list={[
-                  'rounded-xl border p-2.5 text-center',
-                  cap.ok === true
-                    ? 'border-emerald-400/25 bg-emerald-500/[0.08]'
-                    : cap.ok === false
-                      ? 'border-rose-400/30 bg-rose-500/[0.08]'
-                      : 'border-white/[0.07] bg-white/[0.025]',
-                ]}
-              >
-                <div class="font-mono-tech text-xs font-semibold text-white">{cap.name}</div>
-                <div
-                  class:list={[
-                    'mt-1 text-[10px]',
-                    cap.ok === true
-                      ? 'text-emerald-300'
-                      : cap.ok === false
-                        ? 'text-rose-300'
-                        : 'text-slate-400',
-                  ]}
-                >
-                  {cap.tag}
-                </div>
-              </div>
-            ))
+            isZh
+              ? '本地 SQLite 留存完整请求与响应头，任意两次验真一键对比首字延迟涨跌与返回模型漂移。'
+              : 'Compare any two historical SQLite runs to expose latency regressions and silent model swaps.'
           }
+        </p>
+        <div class="font-mono-tech mt-5 flex items-center justify-between border-t border-white/[0.06] pt-3.5 text-[11px]">
+          <span class="text-zinc-500">Tue 238ms</span>
+          <span class="text-[#ff453a]">Fri 642ms · Drift +1</span>
         </div>
-      </article>
+      </div>
 
-      <!-- Card 5 (6 Cols): Audit History & A/B Drift Diff -->
-      <article
-        data-reveal-item
-        class="spotlight-card flex flex-col justify-between border border-white/[0.08] p-6 sm:p-7 lg:col-span-6"
-      >
-        <div>
-          <span class="font-mono-tech rounded-full border border-amber-400/30 bg-amber-500/12 px-3 py-1 text-[11px] font-semibold text-amber-300">
-            {isZh ? '时间轴存证 · A/B DRIFT DIFF' : 'AUDIT HISTORY & A/B DRIFT'}
-          </span>
-          <h3 class="mt-4 text-xl font-bold text-white sm:text-2xl">
-            {isZh ? '双记录横向对比，一眼抓出渠道悄悄降级' : 'Side-by-Side A/B Diff Catches Silent Provider Drift'}
-          </h3>
-          <p class="mt-2 text-sm leading-relaxed text-slate-300/85">
-            {
-              isZh
-                ? '刚买时是真满血，三天后偷偷换成量化小模型？本地 SQLite 完整保存每次报文与当时余额，任意两条历史记录一键对比通过率、首字涨跌与返回模型漂移。'
-                : 'Genuine on day one, silently swapped on day three? Compare any two historical SQLite runs side-by-side to spot pass-rate drops, TTFT regressions, and returned-model drift.'
-            }
-          </p>
+      <div class="p-7">
+        <div class="font-mono-tech text-[11px] text-zinc-500 uppercase">
+          05 · 9 MICRO-PROBES
         </div>
+        <h4 class="mt-2.5 text-base font-semibold text-white">
+          {isZh ? '主动微探针 × models.dev 目录' : 'Active Micro-Probes × models.dev'}
+        </h4>
+        <p class="mt-2 text-xs leading-relaxed text-zinc-400">
+          {
+            isZh
+              ? '区分「上游元数据宣称」与「微探针实测通过」，覆盖 Vision / Tools / Reasoning / JSON 与 ETag 增量定价目录。'
+              : 'Separates claimed metadata from live-verified Vision, Tools, Reasoning, and JSON Schema probes.'
+          }
+        </p>
+        <div class="font-mono-tech mt-5 flex items-center gap-3 border-t border-white/[0.06] pt-3.5 text-[11px] text-zinc-300">
+          <span>Vision ✓</span>
+          <span>Tools ✓</span>
+          <span>Reason ✓</span>
+          <span>JSON ✓</span>
+        </div>
+      </div>
 
-        <div class="font-mono-tech mt-6 rounded-2xl border border-white/[0.08] bg-slate-950/75 p-4 text-xs">
-          <div class="grid grid-cols-2 gap-3">
-            <div class="rounded-xl border border-white/[0.06] bg-white/[0.02] p-3">
-              <div class="text-[10px] text-slate-400">{isZh ? '基准 A · 周二 14:20' : 'Baseline A · Tue'}</div>
-              <div class="mt-1 font-semibold text-emerald-300">100% Pass · 238ms</div>
-              <div class="mt-1 text-[11px] text-slate-300">claude-opus-4-6 ✓</div>
-            </div>
-            <div class="rounded-xl border border-amber-400/30 bg-amber-500/[0.08] p-3">
-              <div class="text-[10px] text-amber-200">{isZh ? '对比 B · 周五 21:05' : 'Target B · Fri'}</div>
-              <div class="mt-1 font-semibold text-amber-300">Drift +1 · 642ms (+404ms)</div>
-              <div class="mt-1 text-[11px] text-rose-300">→ claude-3-5-haiku ⚠</div>
-            </div>
-          </div>
+      <div class="p-7">
+        <div class="font-mono-tech text-[11px] text-zinc-500 uppercase">
+          06 · MENUBAR &amp; PROXY
         </div>
-      </article>
-
-      <!-- Card 6 (6 Cols): Menu Bar Popover + Interactive Appearance Studio Swatches -->
-      <article
-        data-reveal-item
-        class="spotlight-card flex flex-col justify-between border border-white/[0.08] p-6 sm:p-7 lg:col-span-6"
-      >
-        <div>
-          <div class="flex flex-wrap items-center justify-between gap-2">
-            <span class="font-mono-tech rounded-full border border-violet-400/30 bg-violet-500/12 px-3 py-1 text-[11px] font-semibold text-violet-300">
-              {isZh ? '状态栏极速小窗 · APPEARANCE STUDIO' : 'MENUBAR POPOVER & STUDIO'}
-            </span>
-            <!-- Interactive Live Theme Swatches -->
-            <div class="flex items-center gap-1.5" role="group" aria-label="Theme Preview">
-              <button
-                type="button"
-                data-studio-swatch="sky"
-                aria-label="Sky theme"
-                class="studio-swatch h-4 w-4 cursor-pointer rounded-full bg-gradient-to-br from-sky-400 to-blue-600 ring-2 ring-white"
-              ></button>
-              <button
-                type="button"
-                data-studio-swatch="midnight"
-                aria-label="Midnight theme"
-                class="studio-swatch h-4 w-4 cursor-pointer rounded-full bg-gradient-to-br from-indigo-400 to-purple-600 opacity-70 hover:opacity-100"
-              ></button>
-              <button
-                type="button"
-                data-studio-swatch="aurora"
-                aria-label="Aurora theme"
-                class="studio-swatch h-4 w-4 cursor-pointer rounded-full bg-gradient-to-br from-emerald-400 to-cyan-600 opacity-70 hover:opacity-100"
-              ></button>
-              <button
-                type="button"
-                data-studio-swatch="crimson"
-                aria-label="Crimson theme"
-                class="studio-swatch h-4 w-4 cursor-pointer rounded-full bg-gradient-to-br from-rose-400 to-orange-600 opacity-70 hover:opacity-100"
-              ></button>
-            </div>
-          </div>
-          <h3 class="mt-4 text-xl font-bold text-white sm:text-2xl">
-            {isZh ? '菜单栏秒呼小窗，液态玻璃实时光学调校' : 'Menu Bar Quick-Probe & Liquid Glass Studio'}
-          </h3>
-          <p class="mt-2 text-sm leading-relaxed text-slate-300/85">
-            {
-              isZh
-                ? '常驻状态栏，点击即呼出迷你验真小窗秒拷密钥或极速单测；内置「外观工作室」提供液态玻璃、磨砂水晶、纯色工程三大材质与 10 款流光主题（点击右上色点实时预览）。'
-                : 'Always one click away in your system menu bar. Built-in Appearance Studio offers Liquid Glass, Frosted Crystal, and Crisp Studio materials across 10 silk gradient themes (click swatches above).'
-            }
-          </p>
+        <h4 class="mt-2.5 text-base font-semibold text-white">
+          {isZh ? '状态栏极速小窗与智能代理分流' : 'Menu Bar Popover & Proxy Bypass'}
+        </h4>
+        <p class="mt-2 text-xs leading-relaxed text-zinc-400">
+          {
+            isZh
+              ? '点击菜单栏图标秒呼极速验活小窗；支持 HTTP / SOCKS5h 代理，且 Ollama / LM Studio 等局域网地址自动直连。'
+              : 'Instant menu bar quick-probe popover with HTTP/SOCKS5h proxy support and automatic LAN direct bypass.'
+          }
+        </p>
+        <div class="font-mono-tech mt-5 flex items-center justify-between border-t border-white/[0.06] pt-3.5 text-[11px] text-zinc-400">
+          <span>⌘⇧V Quick Probe</span>
+          <span class="text-emerald-400">LAN Direct</span>
         </div>
-
-        <!-- Live Refracting Mini Menu Bar Popover Preview -->
-        <div
-          id="studio-preview-surface"
-          class="mt-6 rounded-2xl border border-white/[0.12] p-4 transition-all duration-500"
-          style="background: radial-gradient(85% 90% at 12% 10%, rgba(56, 189, 248, 0.28), transparent 65%), linear-gradient(135deg, #0c1f38 0%, #101829 100%);"
-        >
-          <div class="flex items-center justify-between text-xs">
-            <div class="flex items-center gap-2">
-              <img src="/brand-logo.png" alt="" width="16" height="16" class="h-4 w-4 rounded-[4px]" />
-              <span class="font-semibold text-white">
-                {isZh ? '极速小窗 · 剪贴板发现 api.anthropic.com' : 'Quick Popover · Clipboard: api.anthropic.com'}
-              </span>
-            </div>
-            <span id="studio-theme-label" class="font-mono-tech text-[10.5px] text-cyan-200">
-              Sky · Liquid Glass
-            </span>
-          </div>
-          <div class="font-mono-tech mt-3 flex items-center justify-between rounded-xl border border-white/15 bg-black/30 px-3 py-2 text-[11px] text-slate-200">
-            <span>⌘⇧V → claude-sonnet-4-6 · 192ms ✓</span>
-            <span class="rounded bg-white/15 px-1.5 py-0.5 text-[10px] text-white">
-              {isZh ? '秒测就绪' : 'Ready'}
-            </span>
-          </div>
-        </div>
-      </article>
+      </div>
     </div>
   </div>
 </section>
 
 <script>
-  const surface = document.getElementById('studio-preview-surface');
-  const label = document.getElementById('studio-theme-label');
-  const swatches = document.querySelectorAll<HTMLButtonElement>('.studio-swatch');
+  // 1. Interactive Optical X-Ray Lens (pointer hover + touch drag)
+  const stage = document.getElementById('xray-lens-stage');
+  const truthLayer = document.getElementById('xray-truth-layer');
+  const handle = document.getElementById('xray-lens-handle');
 
-  const themes: Record<string, { bg: string; title: string }> = {
-    sky: {
-      bg: 'radial-gradient(85% 90% at 12% 10%, rgba(56, 189, 248, 0.30), transparent 65%), linear-gradient(135deg, #0c1f38 0%, #101829 100%)',
-      title: 'Sky · Liquid Glass',
-    },
-    midnight: {
-      bg: 'radial-gradient(85% 90% at 12% 10%, rgba(168, 85, 247, 0.32), transparent 65%), linear-gradient(135deg, #1b1136 0%, #111326 100%)',
-      title: 'Midnight · Liquid Glass',
-    },
-    aurora: {
-      bg: 'radial-gradient(85% 90% at 12% 10%, rgba(16, 185, 129, 0.30), transparent 65%), linear-gradient(135deg, #092924 0%, #0d1a26 100%)',
-      title: 'Aurora · Liquid Glass',
-    },
-    crimson: {
-      bg: 'radial-gradient(85% 90% at 12% 10%, rgba(244, 63, 94, 0.30), transparent 65%), linear-gradient(135deg, #2d101d 0%, #161320 100%)',
-      title: 'Crimson · Liquid Glass',
-    },
-  };
+  if (stage && truthLayer && handle) {
+    const setLensRatio = (ratio: number) => {
+      const clamped = Math.max(8, Math.min(92, ratio * 100));
+      truthLayer.style.clipPath = `inset(0 ${(100 - clamped).toFixed(2)}% 0 0)`;
+      handle.style.left = `${clamped.toFixed(2)}%`;
+    };
 
-  swatches.forEach((btn) => {
-    btn.addEventListener('click', () => {
-      const key = btn.getAttribute('data-studio-swatch') || 'sky';
-      const chosen = themes[key];
-      if (!chosen || !surface) return;
-      surface.style.background = chosen.bg;
-      if (label) label.textContent = chosen.title;
+    stage.addEventListener('pointermove', (e) => {
+      const rect = stage.getBoundingClientRect();
+      setLensRatio((e.clientX - rect.left) / rect.width);
+    });
+  }
 
-      swatches.forEach((b) => {
-        if (b === btn) {
-          b.classList.add('ring-2', 'ring-white');
-          b.classList.remove('opacity-70');
-        } else {
-          b.classList.remove('ring-2', 'ring-white');
-          b.classList.add('opacity-70');
+  // 2. Interactive 24-Key Hardware Matrix Prune Animation
+  const pruneBtn = document.getElementById('key-matrix-prune-btn');
+  const summaryEl = document.getElementById('key-matrix-summary');
+  const cells = Array.from(document.querySelectorAll<HTMLElement>('.key-led-cell'));
+
+  if (pruneBtn && cells.length) {
+    let pruned = false;
+    const origSummary = summaryEl?.textContent || '';
+    const isZh = (document.documentElement.lang || '').startsWith('zh');
+
+    pruneBtn.addEventListener('click', () => {
+      pruned = !pruned;
+      cells.forEach((cell) => {
+        const st = cell.getAttribute('data-key-state');
+        if (st !== 'active') {
+          if (pruned) {
+            cell.classList.add('opacity-15', 'scale-75', 'grayscale');
+          } else {
+            cell.classList.remove('opacity-15', 'scale-75', 'grayscale');
+          }
         }
       });
+
+      pruneBtn.textContent = pruned
+        ? pruneBtn.getAttribute('data-reset-label') || 'Reset'
+        : pruneBtn.getAttribute('data-prune-label') || 'Prune';
+
+      if (summaryEl) {
+        summaryEl.textContent = pruned
+          ? isZh
+            ? '已清洗：18 / 18 有效真活（One-API 格式就绪）'
+            : 'Cleaned: 18 / 18 Active Keys Ready for Export'
+          : origSummary;
+      }
     });
-  });
+  }
 </script>
