@@ -1,6 +1,6 @@
 # ModelProbe Website
 
-[ModelProbe](https://github.com/james-6-23/ModelProbe) 开源 AI 接口、模型与密钥验真工作台官方网站。
+[ModelProbe](https://github.com/james-6-23/ModelProbe) 开源 AI 接口、模型与密钥验真工作台官方网站：**https://modelprobe.live**
 
 - **技术栈**：[Astro 5](https://astro.build/) · [Tailwind CSS v4](https://tailwindcss.com/) · [GSAP 3 + ScrollTrigger](https://gsap.com/) · TypeScript
 - **多语言**：原生静态双语路由（`/` 简体中文 · `/en/` English）

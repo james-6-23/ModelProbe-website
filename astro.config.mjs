@@ -3,7 +3,7 @@ import tailwindcss from '@tailwindcss/vite';
 import sitemap from '@astrojs/sitemap';
 
 export default defineConfig({
-  site: 'https://modelprobe.pages.dev',
+  site: 'https://modelprobe.live',
   output: 'static',
   integrations: [
     sitemap({

@@ -11,5 +11,15 @@
     "traces": {
       "enabled": true
     }
-  }
+  },
+  "routes": [
+    {
+      "pattern": "modelprobe.live",
+      "custom_domain": true
+    },
+    {
+      "pattern": "www.modelprobe.live",
+      "custom_domain": true
+    }
+  ]
 }
