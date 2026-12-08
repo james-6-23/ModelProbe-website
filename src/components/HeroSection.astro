@@ -1,0 +1,302 @@
+---
+import { UI_COPY, GITHUB_REPO, RELEASES_PAGE, type Locale } from '../data/site';
+import EndpointLabSimulator from './EndpointLabSimulator.astro';
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const t = UI_COPY[locale].hero;
+---
+
+<section class="relative overflow-hidden pt-10 pb-20 sm:pt-16 sm:pb-28">
+  <!-- Architectural Precision Grid & Live Interactive Oscilloscope Signal Canvas -->
+  <div aria-hidden="true" class="precision-grid pointer-events-none absolute inset-0 -z-10"></div>
+  <canvas
+    id="hero-signal-canvas"
+    aria-hidden="true"
+    class="pointer-events-none absolute inset-x-0 top-0 -z-10 h-[640px] w-full opacity-85"
+  ></canvas>
+
+  <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+    <!-- Hero Copy Stack -->
+    <div class="mx-auto max-w-4xl text-center">
+      <!-- Release Pill -->
+      <div data-hero-item class="mb-7 inline-flex justify-center">
+        <a
+          href={RELEASES_PAGE}
+          target="_blank"
+          rel="noopener noreferrer"
+          class="liquid-glass-pill group inline-flex items-center gap-2.5 rounded-full px-4 py-1.5 text-xs font-medium text-slate-200 transition-all hover:border-cyan-400/40 hover:text-white"
+        >
+          <span class="relative flex h-2 w-2">
+            <span
+              class="animate-pulse-ring absolute inline-flex h-full w-full rounded-full bg-cyan-400"
+            ></span>
+            <span class="relative inline-flex h-2 w-2 rounded-full bg-cyan-400"></span>
+          </span>
+          <span>{t.releasePill}</span>
+          <svg
+            class="h-3.5 w-3.5 text-cyan-300 transition-transform duration-300 group-hover:translate-x-0.5"
+            viewBox="0 0 16 16"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.75"
+          >
+            <path d="M6 3.5L10.5 8L6 12.5" stroke-linecap="round" stroke-linejoin="round"></path>
+          </svg>
+        </a>
+      </div>
+
+      <!-- Main Kinetic Display Headline -->
+      <h1
+        data-hero-item
+        class="mx-auto max-w-4xl text-4xl font-extrabold tracking-[-0.03em] text-white sm:text-6xl lg:text-[4.35rem] lg:leading-[1.08]"
+      >
+        <span class="block">{t.titleLine1}</span>
+        <span class="text-signal-gradient mt-1.5 block pb-1">{t.titleLine2}</span>
+      </h1>
+
+      <!-- Subtitle -->
+      <p
+        data-hero-item
+        class="mx-auto mt-6 max-w-2xl text-base leading-relaxed text-slate-300/90 sm:text-lg sm:leading-8"
+      >
+        {t.subtitle}
+      </p>
+
+      <!-- Signature Animated Pulse Trace Divider -->
+      <div data-hero-item class="mx-auto mt-7 flex max-w-md items-center justify-center opacity-90">
+        <svg viewBox="0 0 560 56" class="h-9 w-72 overflow-visible" fill="none" aria-hidden="true">
+          <defs>
+            <linearGradient id="hero-trace-grad" x1="20" y1="28" x2="520" y2="28" gradientUnits="userSpaceOnUse">
+              <stop offset="0%" stop-color="#22D3EE" stop-opacity="0" />
+              <stop offset="22%" stop-color="#22D3EE" />
+              <stop offset="60%" stop-color="#818CF8" />
+              <stop offset="90%" stop-color="#C084FC" />
+              <stop offset="100%" stop-color="#C084FC" stop-opacity="0.2" />
+            </linearGradient>
+          </defs>
+          <polyline
+            class="pulse-trace-animated"
+            points="20,32 195,32 222,42 260,7 298,50 326,21 348,32 505,32"
+            stroke="url(#hero-trace-grad)"
+            stroke-width="2.5"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          />
+          <circle cx="516" cy="32" r="4" fill="#E9D5FF" />
+          <circle cx="516" cy="32" r="9" fill="#C084FC" fill-opacity="0.25" />
+        </svg>
+      </div>
+
+      <!-- Dual Magnetic CTAs -->
+      <div
+        data-hero-item
+        class="mt-7 flex flex-col items-center justify-center gap-3.5 sm:flex-row sm:gap-4"
+      >
+        <a
+          href="#download"
+          data-magnetic
+          class="btn-beam inline-flex h-12 w-full items-center justify-center gap-2.5 px-7 text-[15px] font-semibold text-white sm:w-auto"
+        >
+          <svg class="h-4 w-4" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M10 3v10m0 0l-3.5-3.5M10 13l3.5-3.5M4 16.5h12" stroke-linecap="round" stroke-linejoin="round" />
+          </svg>
+          <span>{t.primaryCta}</span>
+        </a>
+
+        <a
+          href={GITHUB_REPO}
+          target="_blank"
+          rel="noopener noreferrer"
+          data-magnetic
+          class="liquid-glass-pill inline-flex h-12 w-full items-center justify-center gap-2.5 rounded-full px-7 text-[15px] font-medium text-slate-100 transition-all hover:border-white/25 hover:bg-white/[0.08] sm:w-auto"
+        >
+          <svg class="h-4 w-4 fill-current" viewBox="0 0 24 24" aria-hidden="true">
+            <path
+              d="M12 0C5.37 0 0 5.37 0 12c0 5.31 3.435 9.795 8.205 11.385.6.105.825-.255.825-.57 0-.285-.015-1.23-.015-2.235-3.015.555-3.795-.735-4.035-1.41-.135-.345-.72-1.41-1.23-1.695-.42-.225-1.02-.78-.015-.795.945-.015 1.62.87 1.845 1.23 1.08 1.815 2.805 1.305 3.495.99.105-.78.42-1.305.765-1.605-2.67-.3-5.46-1.335-5.46-5.925 0-1.305.465-2.385 1.23-3.225-.12-.3-.54-1.53.12-3.18 0 0 1.005-.315 3.3 1.23.96-.27 1.98-.405 3-.405s2.04.135 3 .405c2.295-1.56 3.3-1.23 3.3-1.23.66 1.65.24 2.88.12 3.18.765.84 1.23 1.905 1.23 3.225 0 4.605-2.805 5.625-5.475 5.925.435.375.81 1.095.81 2.22 0 1.605-.015 2.895-.015 3.3 0 .315.225.69.825.57A12.02 12.02 0 0024 12c0-6.63-5.37-12-12-12z"
+            ></path>
+          </svg>
+          <span>{t.secondaryCta}</span>
+          <span class="font-mono-tech rounded-full bg-white/10 px-2 py-0.5 text-[11px] text-cyan-300">
+            MIT
+          </span>
+        </a>
+      </div>
+
+      <!-- Telemetry Quick Metrics Strip -->
+      <div
+        data-hero-item
+        class="mx-auto mt-12 grid max-w-3xl grid-cols-2 gap-3 sm:grid-cols-4 sm:gap-4"
+      >
+        {
+          t.metrics.map((m) => (
+            <div class="spotlight-card rounded-2xl border border-white/[0.06] px-4 py-3.5 text-center">
+              <div class="font-mono-tech text-xl font-bold tracking-tight text-white sm:text-2xl">
+                {m.value}
+              </div>
+              <div class="mt-1 text-xs text-slate-400">{m.label}</div>
+            </div>
+          ))
+        }
+      </div>
+    </div>
+
+    <!-- Interactive 3D Liquid-Glass Endpoint Lab Workbench -->
+    <div id="workbench" class="mt-14 scroll-mt-24 sm:mt-20">
+      <EndpointLabSimulator locale={locale} />
+    </div>
+  </div>
+</section>
+
+<script>
+  // 60fps Optical Oscilloscope & Radar Signal Field (auto-pauses offscreen)
+  const canvas = document.getElementById('hero-signal-canvas') as HTMLCanvasElement | null;
+  if (canvas) {
+    const ctx = canvas.getContext('2d');
+    const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    let width = 0;
+    let height = 0;
+    let dpr = Math.min(window.devicePixelRatio || 1, 2);
+    let animId = 0;
+    let isVisible = true;
+    let pointerNormX = 0.5;
+    let smoothPointerX = 0.5;
+    let phase = 0;
+
+    const resize = () => {
+      dpr = Math.min(window.devicePixelRatio || 1, 2);
+      width = canvas.clientWidth;
+      height = canvas.clientHeight;
+      canvas.width = Math.floor(width * dpr);
+      canvas.height = Math.floor(height * dpr);
+      if (ctx) ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    };
+
+    resize();
+    window.addEventListener('resize', resize, { passive: true });
+    window.addEventListener(
+      'pointermove',
+      (e) => {
+        pointerNormX = e.clientX / Math.max(window.innerWidth, 1);
+      },
+      { passive: true },
+    );
+
+    const drawFrame = () => {
+      if (!ctx) return;
+      ctx.clearRect(0, 0, width, height);
+
+      smoothPointerX += (pointerNormX - smoothPointerX) * 0.05;
+      const cx = width * 0.5;
+      const cy = height * 0.44;
+
+      // Subtle concentric radar arcs echoing ModelProbe's CoreGraphics icon
+      const radii = [160, 260, 380, 520];
+      radii.forEach((r, idx) => {
+        ctx.beginPath();
+        ctx.arc(cx, cy, r, 0, Math.PI * 2);
+        ctx.strokeStyle = `rgba(125, 211, 252, ${0.065 - idx * 0.012})`;
+        ctx.lineWidth = 1;
+        ctx.stroke();
+      });
+
+      // Micro optical crosshairs at grid intersections
+      ctx.strokeStyle = 'rgba(125, 211, 252, 0.14)';
+      ctx.lineWidth = 1;
+      const crossOffsets = [
+        [-260, -110],
+        [260, -110],
+        [-380, 80],
+        [380, 80],
+      ];
+      for (const [ox, oy] of crossOffsets) {
+        const x = cx + ox;
+        const y = cy + oy;
+        if (x < 20 || x > width - 20) continue;
+        ctx.beginPath();
+        ctx.moveTo(x - 5, y);
+        ctx.lineTo(x + 5, y);
+        ctx.moveTo(x, y - 5);
+        ctx.lineTo(x, y + 5);
+        ctx.stroke();
+      }
+
+      // Harmonic Oscilloscope Probe Waveform
+      const grad = ctx.createLinearGradient(0, cy, width, cy);
+      grad.addColorStop(0, 'rgba(34, 211, 238, 0)');
+      grad.addColorStop(0.22, 'rgba(34, 211, 238, 0.24)');
+      grad.addColorStop(0.5, 'rgba(129, 140, 248, 0.34)');
+      grad.addColorStop(0.78, 'rgba(192, 132, 252, 0.24)');
+      grad.addColorStop(1, 'rgba(192, 132, 252, 0)');
+
+      const spikeCenter = width * (0.35 + smoothPointerX * 0.3);
+      ctx.beginPath();
+      const step = 4;
+      for (let x = 0; x <= width; x += step) {
+        const dist = (x - spikeCenter) / 68;
+        const env = Math.exp(-dist * dist * 0.55);
+        const carrier =
+          Math.sin(x * 0.022 - phase * 1.9) * 28 * env +
+          Math.sin(x * 0.055 + phase * 1.2) * 12 * env +
+          Math.sin(x * 0.008 - phase * 0.6) * 4;
+        const y = cy + carrier;
+        if (x === 0) ctx.moveTo(x, y);
+        else ctx.lineTo(x, y);
+      }
+      ctx.strokeStyle = grad;
+      ctx.lineWidth = 1.75;
+      ctx.stroke();
+
+      // Travelling Probe Tip Packet along the waveform
+      const packetX = ((phase * 95) % (width * 0.72)) + width * 0.14;
+      const pDist = (packetX - spikeCenter) / 68;
+      const pEnv = Math.exp(-pDist * pDist * 0.55);
+      const packetY =
+        cy +
+        Math.sin(packetX * 0.022 - phase * 1.9) * 28 * pEnv +
+        Math.sin(packetX * 0.055 + phase * 1.2) * 12 * pEnv +
+        Math.sin(packetX * 0.008 - phase * 0.6) * 4;
+
+      const tipGlow = ctx.createRadialGradient(packetX, packetY, 0, packetX, packetY, 22);
+      tipGlow.addColorStop(0, 'rgba(103, 232, 249, 0.65)');
+      tipGlow.addColorStop(1, 'rgba(129, 140, 248, 0)');
+      ctx.fillStyle = tipGlow;
+      ctx.beginPath();
+      ctx.arc(packetX, packetY, 22, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.fillStyle = '#ffffff';
+      ctx.beginPath();
+      ctx.arc(packetX, packetY, 2.6, 0, Math.PI * 2);
+      ctx.fill();
+
+      if (!prefersReduced && isVisible) {
+        phase += 0.022;
+        animId = requestAnimationFrame(drawFrame);
+      }
+    };
+
+    drawFrame();
+
+    if (!prefersReduced) {
+      const io = new IntersectionObserver(
+        (entries) => {
+          const entry = entries[0];
+          if (!entry) return;
+          isVisible = entry.isIntersecting;
+          if (isVisible) {
+            cancelAnimationFrame(animId);
+            animId = requestAnimationFrame(drawFrame);
+          } else {
+            cancelAnimationFrame(animId);
+          }
+        },
+        { threshold: 0.05 },
+      );
+      io.observe(canvas);
+    }
+  }
+</script>

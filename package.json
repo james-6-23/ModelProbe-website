@@ -1,0 +1,28 @@
+{
+  "name": "modelprobe-website",
+  "type": "module",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Official website for ModelProbe — AI Endpoint, Model & Key Verification Workbench",
+  "scripts": {
+    "dev": "astro dev",
+    "build": "astro build",
+    "preview": "astro build && wrangler dev",
+    "deploy": "astro build && wrangler deploy",
+    "deploy:dry-run": "astro build && CI=1 wrangler deploy --dry-run",
+    "cf-typegen": "wrangler types",
+    "check": "astro check"
+  },
+  "dependencies": {
+    "@astrojs/sitemap": "^3.7.0",
+    "@tailwindcss/vite": "^4.1.0",
+    "astro": "^5.16.0",
+    "gsap": "^3.13.0",
+    "tailwindcss": "^4.1.0"
+  },
+  "devDependencies": {
+    "@astrojs/check": "^0.9.4",
+    "typescript": "^5.8.0",
+    "wrangler": "^4.50.0"
+  }
+}

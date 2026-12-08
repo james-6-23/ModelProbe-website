@@ -1,0 +1,333 @@
+@import "tailwindcss";
+
+@property --beam-angle {
+  syntax: "<angle>";
+  initial-value: 0deg;
+  inherits: false;
+}
+
+:root {
+  color-scheme: dark;
+  --bg-void: #040710;
+  --bg-deep: #070b17;
+  --bg-elevated: #0c1324;
+  --bg-surface: rgba(15, 23, 42, 0.68);
+  --cyan-signal: #22d3ee;
+  --sky-signal: #38bdf8;
+  --indigo-signal: #818cf8;
+  --violet-signal: #c084fc;
+  --emerald-ok: #10b981;
+  --amber-warn: #f59e0b;
+  --rose-alert: #f43f5e;
+  --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-apple: cubic-bezier(0.25, 0.1, 0.25, 1);
+}
+
+html {
+  background-color: var(--bg-void);
+  color: #f1f5f9;
+  font-family:
+    "Inter",
+    -apple-system,
+    BlinkMacSystemFont,
+    "SF Pro Display",
+    "SF Pro Text",
+    "PingFang SC",
+    "Hiragino Sans GB",
+    "Microsoft YaHei",
+    system-ui,
+    sans-serif;
+  font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  scroll-behavior: smooth;
+  overflow-x: clip;
+}
+
+body {
+  background-color: var(--bg-void);
+  min-height: 100vh;
+  overflow-x: clip;
+  selection-background-color: rgba(56, 189, 248, 0.28);
+}
+
+::selection {
+  background: rgba(56, 189, 248, 0.28);
+  color: #ffffff;
+}
+
+.font-mono-tech {
+  font-family:
+    "JetBrains Mono",
+    "SF Mono",
+    "SFMono-Regular",
+    ui-monospace,
+    Menlo,
+    Consolas,
+    monospace;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Tactile optical noise grain overlay */
+.optical-noise {
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='1'/%3E%3C/svg%3E");
+  opacity: 0.026;
+  pointer-events: none;
+}
+
+/* Architectural precision grid */
+.precision-grid {
+  background-size: 64px 64px;
+  background-image:
+    linear-gradient(to right, rgba(148, 163, 184, 0.045) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(148, 163, 184, 0.045) 1px, transparent 1px);
+  mask-image: radial-gradient(ellipse 85% 65% at 50% 25%, #000 35%, transparent 100%);
+  -webkit-mask-image: radial-gradient(ellipse 85% 65% at 50% 25%, #000 35%, transparent 100%);
+}
+
+/* Raycast × macOS Sequoia Liquid Satin Glass */
+.liquid-glass {
+  background: linear-gradient(
+    165deg,
+    rgba(19, 28, 50, 0.72) 0%,
+    rgba(10, 15, 29, 0.84) 100%
+  );
+  backdrop-filter: blur(28px) saturate(180%);
+  -webkit-backdrop-filter: blur(28px) saturate(180%);
+  box-shadow:
+    inset 0 1px 0 0 rgba(255, 255, 255, 0.12),
+    inset 0 0 0 1px rgba(255, 255, 255, 0.06),
+    0 24px 64px -16px rgba(0, 0, 0, 0.72);
+}
+
+.liquid-glass-pill {
+  background: linear-gradient(
+    180deg,
+    rgba(22, 32, 56, 0.78) 0%,
+    rgba(12, 18, 34, 0.86) 100%
+  );
+  backdrop-filter: blur(24px) saturate(185%);
+  -webkit-backdrop-filter: blur(24px) saturate(185%);
+  box-shadow:
+    inset 0 1px 0 0 rgba(255, 255, 255, 0.13),
+    inset 0 0 0 1px rgba(255, 255, 255, 0.075),
+    0 12px 32px -10px rgba(0, 0, 0, 0.65);
+}
+
+/* Cursor-tracking spotlight card */
+.spotlight-card {
+  position: relative;
+  background: linear-gradient(
+    165deg,
+    rgba(17, 25, 44, 0.68) 0%,
+    rgba(9, 14, 26, 0.88) 100%
+  );
+  border-radius: 1.25rem;
+  box-shadow:
+    inset 0 1px 0 0 rgba(255, 255, 255, 0.09),
+    0 20px 50px -20px rgba(0, 0, 0, 0.7);
+  overflow: hidden;
+  transition:
+    transform 0.45s var(--ease-out-expo),
+    box-shadow 0.45s var(--ease-out-expo);
+}
+
+.spotlight-card::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  padding: 1px;
+  background: radial-gradient(
+    520px circle at var(--mouse-x, -999px) var(--mouse-y, -999px),
+    rgba(56, 189, 248, 0.55),
+    rgba(129, 140, 248, 0.25) 38%,
+    rgba(255, 255, 255, 0.065) 70%
+  );
+  -webkit-mask:
+    linear-gradient(#fff 0 0) content-box,
+    linear-gradient(#fff 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  pointer-events: none;
+  z-index: 2;
+}
+
+.spotlight-card::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: radial-gradient(
+    460px circle at var(--mouse-x, -999px) var(--mouse-y, -999px),
+    rgba(56, 189, 248, 0.075),
+    transparent 65%
+  );
+  pointer-events: none;
+  z-index: 1;
+}
+
+.spotlight-card:hover {
+  transform: translateY(-3px);
+  box-shadow:
+    inset 0 1px 0 0 rgba(255, 255, 255, 0.14),
+    0 28px 64px -18px rgba(8, 145, 178, 0.16),
+    0 24px 56px -20px rgba(0, 0, 0, 0.82);
+}
+
+/* Rotating Conic Optical Beam CTA */
+.btn-beam {
+  position: relative;
+  isolation: isolate;
+  border-radius: 9999px;
+  background: linear-gradient(135deg, #0ea5e9 0%, #3b82f6 52%, #7c3aed 100%);
+  box-shadow:
+    0 0 0 1px rgba(255, 255, 255, 0.16) inset,
+    0 12px 32px -6px rgba(56, 189, 248, 0.42),
+    0 4px 14px -2px rgba(124, 58, 237, 0.35);
+  transition:
+    transform 0.35s var(--ease-out-expo),
+    box-shadow 0.35s var(--ease-out-expo),
+    filter 0.35s ease;
+}
+
+.btn-beam::before {
+  content: "";
+  position: absolute;
+  inset: -1.5px;
+  border-radius: inherit;
+  padding: 1.5px;
+  background: conic-gradient(
+    from var(--beam-angle),
+    transparent 0%,
+    transparent 62%,
+    #67e8f9 80%,
+    #e9d5ff 92%,
+    transparent 100%
+  );
+  -webkit-mask:
+    linear-gradient(#fff 0 0) content-box,
+    linear-gradient(#fff 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  animation: spin-beam 3.8s linear infinite;
+  pointer-events: none;
+}
+
+.btn-beam:hover {
+  filter: brightness(1.07);
+  box-shadow:
+    0 0 0 1px rgba(255, 255, 255, 0.26) inset,
+    0 16px 42px -6px rgba(56, 189, 248, 0.58),
+    0 6px 20px -2px rgba(168, 85, 247, 0.45);
+}
+
+@keyframes spin-beam {
+  to {
+    --beam-angle: 360deg;
+  }
+}
+
+/* Signature Brand Gradient Text */
+.text-signal-gradient {
+  background: linear-gradient(
+    110deg,
+    #ffffff 12%,
+    #7dd3fc 46%,
+    #a5b4fc 74%,
+    #e9d5ff 96%
+  );
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+/* Oscilloscope live pulse stroke animation */
+.pulse-trace-animated {
+  stroke-dasharray: 900;
+  stroke-dashoffset: 900;
+  animation: draw-pulse 2.4s var(--ease-out-expo) forwards;
+}
+
+@keyframes draw-pulse {
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+/* X-Ray Scanner Sweep inside Counterfeit Bento Card */
+@keyframes xray-sweep {
+  0%,
+  100% {
+    transform: translateX(-18%);
+    opacity: 0.55;
+  }
+  50% {
+    transform: translateX(118%);
+    opacity: 1;
+  }
+}
+
+.animate-xray-sweep {
+  animation: xray-sweep 4.6s cubic-bezier(0.45, 0.05, 0.55, 0.95) infinite;
+}
+
+/* Subtle floating radar breathe */
+@keyframes pulse-ring {
+  0% {
+    transform: scale(0.92);
+    opacity: 0.55;
+  }
+  70% {
+    transform: scale(1.35);
+    opacity: 0;
+  }
+  100% {
+    transform: scale(1.35);
+    opacity: 0;
+  }
+}
+
+.animate-pulse-ring {
+  animation: pulse-ring 2.6s cubic-bezier(0.16, 1, 0.3, 1) infinite;
+}
+
+/* Workbench 3D Perspective Container */
+.workbench-stage {
+  perspective: 1800px;
+}
+
+.workbench-window {
+  transform-style: preserve-3d;
+  will-change: transform;
+}
+
+/* Custom sleek scrollbars */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: #040710;
+}
+
+::-webkit-scrollbar-thumb {
+  background: rgba(148, 163, 184, 0.2);
+  border-radius: 9999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(148, 163, 184, 0.36);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
