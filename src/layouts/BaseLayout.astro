@@ -13,13 +13,29 @@ const canonicalPath = locale === 'zh' ? '/' : '/en/';
 ---
 
 <!doctype html>
-<html lang={htmlLang} class="dark">
+<html lang={htmlLang}>
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>{copy.metaTitle}</title>
     <meta name="description" content={copy.metaDesc} />
-    <meta name="theme-color" content="#050507" />
+    <meta id="meta-theme-color" name="theme-color" content="#050507" />
+
+    <!-- Zero-FOUC Theme Initialization (follows saved choice or OS preference) -->
+    <script is:inline>
+      (function () {
+        try {
+          var saved = localStorage.getItem('modelprobe-theme');
+          var prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+          var isDark = saved ? saved === 'dark' : prefersDark;
+          document.documentElement.classList.toggle('dark', isDark);
+          var meta = document.getElementById('meta-theme-color');
+          if (meta) meta.setAttribute('content', isDark ? '#050507' : '#f5f6f8');
+        } catch (e) {
+          document.documentElement.classList.add('dark');
+        }
+      })();
+    </script>
 
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
@@ -64,11 +80,18 @@ const canonicalPath = locale === 'zh' ? '/' : '/en/';
       })}
     />
   </head>
-  <body class="relative bg-[#050507] text-[#f5f5f7] antialiased">
-    <!-- Pure Overhead Studio Softbox Light & Ultra-Fine Film Grain -->
+  <body class="relative bg-[#f5f6f8] text-[#090a0d] antialiased dark:bg-[#050507] dark:text-[#f5f5f7]">
+    <!-- Overhead Studio Softbox Light (Dual Theme) & Tactile Grain -->
     <div aria-hidden="true" class="pointer-events-none fixed inset-0 z-0 overflow-hidden">
+      <!-- Light Mode Porcelain Softbox -->
       <div
-        class="absolute -top-[340px] left-1/2 h-[640px] w-[1080px] -translate-x-1/2 rounded-full blur-[120px]"
+        class="absolute -top-[300px] left-1/2 h-[620px] w-[1120px] -translate-x-1/2 rounded-full blur-[110px] dark:hidden"
+        style="background: radial-gradient(ellipse at center, rgba(255,255,255,0.95) 0%, rgba(226,232,240,0.45) 55%, transparent 75%);"
+      >
+      </div>
+      <!-- Dark Mode Carbon Softbox -->
+      <div
+        class="absolute -top-[340px] left-1/2 hidden h-[640px] w-[1080px] -translate-x-1/2 rounded-full blur-[120px] dark:block"
         style="background: radial-gradient(ellipse at center, rgba(255,255,255,0.085) 0%, rgba(161,161,170,0.03) 48%, transparent 72%);"
       >
       </div>

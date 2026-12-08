@@ -27,7 +27,7 @@ const isZh = locale === 'zh';
       <div class="workbench-stage mb-8">
         <div
           id="download-icon-tilt"
-          class="relative flex h-24 w-24 items-center justify-center rounded-[24px] shadow-[0_32px_80px_-12px_rgba(255,255,255,0.14)] ring-1 ring-white/15 will-change-transform sm:h-28 sm:w-28 sm:rounded-[28px]"
+          class="relative flex h-24 w-24 items-center justify-center rounded-[24px] shadow-[0_28px_64px_-14px_rgba(15,23,42,0.28)] ring-1 ring-black/10 will-change-transform sm:h-28 sm:w-28 sm:rounded-[28px] dark:shadow-[0_32px_80px_-12px_rgba(255,255,255,0.14)] dark:ring-white/15"
         >
           <img
             src="/icon-512.png"
@@ -45,11 +45,11 @@ const isZh = locale === 'zh';
       <h2 class="text-titanium mt-3 text-3xl font-bold tracking-[-0.04em] sm:text-5xl">
         {t.heading}
       </h2>
-      <p class="mt-4 max-w-xl text-sm leading-relaxed text-zinc-400 sm:text-base">
+      <p class="mt-4 max-w-xl text-sm leading-relaxed text-zinc-600 sm:text-base dark:text-zinc-400">
         {t.desc}
       </p>
 
-      <!-- Auto-Detected Single Primary Ceramic CTA -->
+      <!-- Auto-Detected Single Primary Action -->
       <div class="mt-9 flex flex-col items-center gap-3 sm:flex-row">
         <a
           id="smart-download-cta"
@@ -72,20 +72,20 @@ const isZh = locale === 'zh';
           class="btn-obsidian inline-flex h-12 items-center justify-center gap-2 px-6 text-[13.5px] font-medium"
         >
           <span>GitHub Releases</span>
-          <span class="text-zinc-500">↗</span>
+          <span class="text-zinc-400 dark:text-zinc-500">↗</span>
         </a>
       </div>
     </div>
 
-    <!-- Sleek Single-Frame Tabbed Release Matrix (Zero Card Clutter) -->
+    <!-- Sleek Single-Frame Tabbed Release Matrix -->
     <div
       data-reveal-item
       id="release-matrix"
       data-locale={locale}
-      class="instrument-panel mt-14 overflow-hidden border border-white/[0.09]"
+      class="instrument-panel mt-14 overflow-hidden border border-black/[0.08] dark:border-white/[0.09]"
     >
       <!-- Platform Tabs Header -->
-      <div class="flex flex-wrap items-center justify-between gap-3 border-b border-white/[0.07] bg-white/[0.015] px-5 py-3.5">
+      <div class="flex flex-wrap items-center justify-between gap-3 border-b border-black/[0.07] bg-black/[0.015] px-5 py-3.5 dark:border-white/[0.07] dark:bg-white/[0.015]">
         <div class="flex items-center gap-1" role="tablist">
           {
             PLATFORM_RELEASES.map((plat, idx) => (
@@ -97,8 +97,8 @@ const isZh = locale === 'zh';
                 class:list={[
                   'dl-tab-btn cursor-pointer rounded-full px-4 py-1.5 text-xs font-medium transition-all',
                   idx === 0
-                    ? 'bg-white text-[#050507]'
-                    : 'text-zinc-400 hover:text-white',
+                    ? 'bg-zinc-950 text-white dark:bg-white dark:text-[#050507]'
+                    : 'text-zinc-600 hover:text-zinc-950 dark:text-zinc-400 dark:hover:text-white',
                 ]}
               >
                 {plat.name}
@@ -111,7 +111,7 @@ const isZh = locale === 'zh';
           href={`${RELEASE_BASE}/SHA256SUMS`}
           target="_blank"
           rel="noopener noreferrer"
-          class="font-mono-tech text-[11px] text-zinc-400 transition-colors hover:text-white"
+          class="font-mono-tech text-[11px] text-zinc-500 transition-colors hover:text-zinc-950 dark:text-zinc-400 dark:hover:text-white"
         >
           SHA256SUMS ↗
         </a>
@@ -123,29 +123,29 @@ const isZh = locale === 'zh';
           PLATFORM_RELEASES.map((plat, idx) => (
             <div data-dl-panel={plat.id} class:list={[idx !== 0 && 'hidden']}>
               <div class="mb-4 flex flex-wrap items-center justify-between gap-2">
-                <span class="text-sm font-semibold text-white">{plat.name}</span>
+                <span class="text-sm font-semibold text-zinc-950 dark:text-white">{plat.name}</span>
                 <span class="font-mono-tech text-xs text-zinc-500">
                   {isZh ? plat.subtitleZh : plat.subtitleEn}
                 </span>
               </div>
 
-              <div class="divide-y divide-white/[0.06] border-y border-white/[0.06]">
+              <div class="divide-y divide-black/[0.06] border-y border-black/[0.06] dark:divide-white/[0.06] dark:border-white/[0.06]">
                 {plat.assets.map((asset) => (
                   <a
                     href={asset.url}
-                    class="group flex items-center justify-between gap-4 py-3.5 text-xs transition-colors hover:text-white"
+                    class="group flex items-center justify-between gap-4 py-3.5 text-xs transition-colors hover:text-zinc-950 dark:hover:text-white"
                   >
                     <div class="flex items-center gap-3">
-                      <span class="font-medium text-zinc-200 group-hover:text-white">
+                      <span class="font-medium text-zinc-800 group-hover:text-zinc-950 dark:text-zinc-200 dark:group-hover:text-white">
                         {asset.label}
                       </span>
-                      <span class="font-mono-tech hidden text-[11px] text-zinc-600 sm:inline">
+                      <span class="font-mono-tech hidden text-[11px] text-zinc-400 sm:inline dark:text-zinc-600">
                         {asset.file}
                       </span>
                     </div>
                     <div class="flex items-center gap-3">
                       <span class="font-mono-tech text-[11px] text-zinc-500">{asset.arch}</span>
-                      <span class="text-zinc-500 transition-transform group-hover:translate-y-0.5 group-hover:text-white">
+                      <span class="text-zinc-400 transition-transform group-hover:translate-y-0.5 group-hover:text-zinc-950 dark:text-zinc-500 dark:group-hover:text-white">
                         ↓
                       </span>
                     </div>
@@ -157,12 +157,12 @@ const isZh = locale === 'zh';
         }
 
         <!-- Source Build One-Liner -->
-        <div class="mt-6 flex flex-col justify-between gap-3 rounded-xl border border-white/[0.06] bg-black/45 px-4 py-3.5 sm:flex-row sm:items-center">
+        <div class="mt-6 flex flex-col justify-between gap-3 rounded-xl border border-black/[0.07] bg-[#f4f5f8] px-4 py-3.5 sm:flex-row sm:items-center dark:border-white/[0.06] dark:bg-black/45">
           <div class="min-w-0">
             <div class="font-mono-tech text-[10.5px] text-zinc-500 uppercase">
               {t.buildFromSourceTitle}
             </div>
-            <pre class="font-mono-tech mt-1 overflow-x-auto text-xs text-zinc-300">git clone {GITHUB_REPO}.git &amp;&amp; cd ModelProbe &amp;&amp; pnpm install &amp;&amp; pnpm app:build</pre>
+            <pre class="font-mono-tech mt-1 overflow-x-auto text-xs text-zinc-700 dark:text-zinc-300">git clone {GITHUB_REPO}.git &amp;&amp; cd ModelProbe &amp;&amp; pnpm install &amp;&amp; pnpm app:build</pre>
           </div>
         </div>
       </div>
@@ -188,7 +188,9 @@ const isZh = locale === 'zh';
         const active = b.getAttribute('data-dl-tab') === id;
         b.setAttribute('aria-selected', active ? 'true' : 'false');
         b.className = `dl-tab-btn cursor-pointer rounded-full px-4 py-1.5 text-xs font-medium transition-all ${
-          active ? 'bg-white text-[#050507]' : 'text-zinc-400 hover:text-white'
+          active
+            ? 'bg-zinc-950 text-white dark:bg-white dark:text-[#050507]'
+            : 'text-zinc-600 hover:text-zinc-950 dark:text-zinc-400 dark:hover:text-white'
         }`;
       });
 
@@ -208,7 +210,6 @@ const isZh = locale === 'zh';
       });
     });
 
-    // Auto-select visitor's current OS on load
     const ua = navigator.userAgent.toLowerCase();
     if (ua.includes('win')) selectPlatform('windows');
     else if (ua.includes('linux')) selectPlatform('linux');

@@ -28,7 +28,7 @@ const keyCells = [
       <h2 class="text-titanium mt-4 text-3xl font-bold tracking-[-0.035em] sm:text-5xl sm:leading-[1.1]">
         {t.heading}
       </h2>
-      <p class="mt-4 text-[15px] leading-relaxed text-zinc-400 sm:text-base">
+      <p class="mt-4 text-[15px] leading-relaxed text-zinc-600 sm:text-base dark:text-zinc-400">
         {t.desc}
       </p>
     </div>
@@ -36,17 +36,17 @@ const keyCells = [
     <!-- PANEL 1 (FULL-WIDTH FLAGSHIP): Interactive Optical X-Ray Lens -->
     <article
       data-reveal-item
-      class="instrument-panel mt-14 border border-white/[0.09] p-6 sm:p-10"
+      class="instrument-panel mt-14 border border-black/[0.08] p-6 sm:p-10 dark:border-white/[0.09]"
     >
       <div class="grid gap-10 lg:grid-cols-12 lg:items-center">
         <div class="lg:col-span-5">
           <div class="font-mono-tech text-[11px] tracking-[0.18em] text-zinc-500 uppercase">
             01 · {isZh ? '交互式假模型光学透镜' : 'INTERACTIVE COUNTERFEIT X-RAY'}
           </div>
-          <h3 class="mt-3 text-2xl font-bold tracking-[-0.03em] text-white sm:text-3xl">
+          <h3 class="mt-3 text-2xl font-bold tracking-[-0.03em] text-zinc-950 sm:text-3xl dark:text-white">
             {isZh ? '滑动透视镜，照出中转站的真实底层模型' : 'Slide the Optical Lens to Expose Disguised Models'}
           </h3>
-          <p class="mt-3 text-sm leading-relaxed text-zinc-400">
+          <p class="mt-3 text-sm leading-relaxed text-zinc-600 dark:text-zinc-400">
             {
               isZh
                 ? '在右侧卡片上左右移动鼠标或手指：左侧是上游中转站向你宣称的旗舰配置，透镜扫过之处，ModelProbe 通过 wire returnedModel、身份指纹与推理探针直接还原真实底牌。'
@@ -54,31 +54,31 @@ const keyCells = [
             }
           </p>
           <div class="font-mono-tech mt-6 inline-flex items-center gap-2 text-[11px] text-zinc-500">
-            <span class="h-1.5 w-1.5 rounded-full bg-[#ff453a]"></span>
+            <span class="h-1.5 w-1.5 rounded-full bg-[#e11d48] dark:bg-[#ff453a]"></span>
             <span>{isZh ? '支持鼠标悬停或触控拖拽实时透视' : 'Hover or drag horizontally to inspect'}</span>
           </div>
         </div>
 
-        <!-- Interactive Split X-Ray Stage -->
+        <!-- Interactive Split X-Ray Stage (Porcelain Surface -> Radiographic Dark X-Ray Film!) -->
         <div class="lg:col-span-7">
           <div
             id="xray-lens-stage"
-            class="relative h-[270px] cursor-ew-resize select-none overflow-hidden rounded-2xl border border-white/[0.1] bg-[#08090d]"
+            class="relative h-[270px] cursor-ew-resize select-none overflow-hidden rounded-2xl border border-black/[0.1] bg-[#f6f7fa] dark:border-white/[0.1] dark:bg-[#08090d]"
           >
-            <!-- BASE LAYER (Right / Surface Claimed by Relay) -->
+            <!-- BASE LAYER (Surface Claimed by Relay) -->
             <div class="absolute inset-0 flex flex-col justify-between p-6 sm:p-7">
               <div class="flex items-center justify-between">
                 <span class="font-mono-tech text-[11px] text-zinc-500 uppercase">
                   {isZh ? '中转站宣称 · CLAIMED' : 'RELAY CLAIMED'}
                 </span>
-                <span class="font-mono-tech text-xs text-zinc-400">$15.00 / 1M tok</span>
+                <span class="font-mono-tech text-xs text-zinc-600 dark:text-zinc-400">$15.00 / 1M tok</span>
               </div>
 
               <div>
-                <div class="font-mono-tech text-2xl font-bold tracking-tight text-white sm:text-3xl">
+                <div class="font-mono-tech text-2xl font-bold tracking-tight text-zinc-950 sm:text-3xl dark:text-white">
                   claude-opus-4-6
                 </div>
-                <p class="mt-2 text-xs text-zinc-400">
+                <p class="mt-2 text-xs text-zinc-600 dark:text-zinc-400">
                   {
                     isZh
                       ? '标称：Anthropic 旗舰级深度推理模型 · 200K 上下文 · 原厂直连渠道'
@@ -87,17 +87,17 @@ const keyCells = [
                 </p>
               </div>
 
-              <div class="font-mono-tech flex flex-wrap gap-4 border-t border-white/[0.07] pt-4 text-[11px] text-zinc-400">
+              <div class="font-mono-tech flex flex-wrap gap-4 border-t border-black/[0.08] pt-4 text-[11px] text-zinc-500 dark:border-white/[0.07] dark:text-zinc-400">
                 <span>Vision · Claimed</span>
                 <span>Tools · Claimed</span>
                 <span>Extended Thinking · Claimed</span>
               </div>
             </div>
 
-            <!-- REVEALED X-RAY LAYER (Left of Lens: Real Truth Exposed by ModelProbe) -->
+            <!-- REVEALED X-RAY LAYER (Radiographic Film stays deep high-contrast in both themes!) -->
             <div
               id="xray-truth-layer"
-              class="absolute inset-0 flex flex-col justify-between bg-gradient-to-br from-[#19090c] via-[#110709] to-[#080608] p-6 sm:p-7"
+              class="absolute inset-0 flex flex-col justify-between bg-gradient-to-br from-[#1b090d] via-[#12070a] to-[#080608] p-6 sm:p-7"
               style="clip-path: inset(0 46% 0 0);"
             >
               <div class="flex items-center justify-between">
@@ -131,10 +131,10 @@ const keyCells = [
             <div
               id="xray-lens-handle"
               aria-hidden="true"
-              class="pointer-events-none absolute inset-y-0 z-20 w-[1.5px] bg-white shadow-[0_0_20px_rgba(255,255,255,0.9)]"
+              class="pointer-events-none absolute inset-y-0 z-20 w-[1.5px] bg-zinc-900 shadow-[0_0_16px_rgba(0,0,0,0.35)] dark:bg-white dark:shadow-[0_0_20px_rgba(255,255,255,0.9)]"
               style="left: 54%;"
             >
-              <div class="absolute top-1/2 left-1/2 flex h-9 w-9 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full border border-white/30 bg-[#0a0b0e]/90 text-[10px] font-semibold text-white shadow-xl backdrop-blur-md">
+              <div class="absolute top-1/2 left-1/2 flex h-9 w-9 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full border border-black/15 bg-white text-[10px] font-semibold text-zinc-950 shadow-xl dark:border-white/30 dark:bg-[#0a0b0e]/90 dark:text-white">
                 ↔
               </div>
             </div>
@@ -148,16 +148,16 @@ const keyCells = [
       <!-- Left: Zero-Trust Rust IPC & 302 Shield -->
       <article
         data-reveal-item
-        class="instrument-panel flex flex-col justify-between border border-white/[0.09] p-6 sm:p-8 lg:col-span-6"
+        class="instrument-panel flex flex-col justify-between border border-black/[0.08] p-6 sm:p-8 lg:col-span-6 dark:border-white/[0.09]"
       >
         <div>
           <div class="font-mono-tech text-[11px] tracking-[0.18em] text-zinc-500 uppercase">
             02 · ZERO-TRUST RUST ENGINE
           </div>
-          <h3 class="mt-3 text-xl font-bold tracking-tight text-white sm:text-2xl">
+          <h3 class="mt-3 text-xl font-bold tracking-tight text-zinc-950 sm:text-2xl dark:text-white">
             {isZh ? '明文密钥绝不入前端，硬拦截 302 偷 Key' : 'Plaintext Keys Never Cross IPC; 302 Redirects Blocked'}
           </h3>
-          <p class="mt-2.5 text-sm leading-relaxed text-zinc-400">
+          <p class="mt-2.5 text-sm leading-relaxed text-zinc-600 dark:text-zinc-400">
             {
               isZh
                 ? '所有外网请求与剪贴板嗅探严格隔离在 modelprobe-core (Rust) 内，前端仅传递 Tagged Union 凭证引用；独立 tester_http 阻断一切跨主机重定向。'
@@ -166,38 +166,37 @@ const keyCells = [
           </p>
         </div>
 
-        <!-- Minimalist Architectural Photon Circuit SVG -->
-        <div class="mt-8 rounded-2xl border border-white/[0.07] bg-black/50 p-5">
+        <!-- Dual-Theme Architectural Photon Circuit SVG -->
+        <div class="mt-8 rounded-2xl border border-black/[0.07] bg-[#f4f5f8] p-5 dark:border-white/[0.07] dark:bg-black/50">
           <svg viewBox="0 0 460 120" class="w-full" fill="none" aria-hidden="true">
-            <!-- Hairline circuit paths -->
-            <path d="M 105 38 H 185" stroke="rgba(255,255,255,0.14)" stroke-width="1.5" />
-            <path d="M 105 38 H 185" stroke="#ffffff" stroke-width="1.5" class="animate-photon" />
+            <path d="M 105 38 H 185" stroke="var(--svg-wire)" stroke-width="1.5" />
+            <path d="M 105 38 H 185" stroke="var(--svg-photon)" stroke-width="1.5" class="animate-photon" />
 
-            <path d="M 285 38 H 360" stroke="rgba(52,211,153,0.22)" stroke-width="1.5" />
-            <path d="M 285 38 H 360" stroke="#34d399" stroke-width="1.5" class="animate-photon" />
+            <path d="M 285 38 H 360" stroke="var(--svg-ok-border)" stroke-width="1.5" />
+            <path d="M 285 38 H 360" stroke="var(--svg-ok-text)" stroke-width="1.5" class="animate-photon" />
 
-            <path d="M 285 88 H 355" stroke="rgba(255,69,58,0.25)" stroke-width="1.5" stroke-dasharray="4 4" />
+            <path d="M 285 88 H 355" stroke="var(--svg-err-border)" stroke-width="1.5" stroke-dasharray="4 4" />
 
             <!-- Node 1: WebView -->
-            <rect x="8" y="16" width="96" height="44" rx="10" fill="#111319" stroke="rgba(255,255,255,0.14)" />
-            <text x="56" y="36" text-anchor="middle" fill="#f4f4f5" font-size="11" font-family="JetBrains Mono, monospace">WebView</text>
-            <text x="56" y="50" text-anchor="middle" fill="#71717a" font-size="9" font-family="JetBrains Mono, monospace">ref only</text>
+            <rect x="8" y="16" width="96" height="44" rx="10" fill="var(--svg-node-bg)" stroke="var(--svg-node-border)" />
+            <text x="56" y="36" text-anchor="middle" fill="var(--svg-text-main)" font-size="11" font-family="JetBrains Mono, monospace">WebView</text>
+            <text x="56" y="50" text-anchor="middle" fill="var(--svg-text-sub)" font-size="9" font-family="JetBrains Mono, monospace">ref only</text>
 
             <!-- Node 2: Rust Vault -->
-            <rect x="186" y="12" width="100" height="96" rx="12" fill="#141720" stroke="rgba(255,255,255,0.28)" />
-            <text x="236" y="42" text-anchor="middle" fill="#ffffff" font-size="11" font-weight="600" font-family="JetBrains Mono, monospace">Rust Core</text>
-            <text x="236" y="60" text-anchor="middle" fill="#a1a1aa" font-size="9.5" font-family="JetBrains Mono, monospace">sk-••••b4c5</text>
-            <text x="236" y="88" text-anchor="middle" fill="#71717a" font-size="9" font-family="JetBrains Mono, monospace">chmod 0600</text>
+            <rect x="186" y="12" width="100" height="96" rx="12" fill="var(--svg-core-bg)" stroke="var(--svg-core-border)" />
+            <text x="236" y="42" text-anchor="middle" fill="var(--svg-text-main)" font-size="11" font-weight="600" font-family="JetBrains Mono, monospace">Rust Core</text>
+            <text x="236" y="60" text-anchor="middle" fill="var(--svg-text-sub)" font-size="9.5" font-family="JetBrains Mono, monospace">sk-••••b4c5</text>
+            <text x="236" y="88" text-anchor="middle" fill="var(--svg-text-sub)" font-size="9" font-family="JetBrains Mono, monospace">chmod 0600</text>
 
             <!-- Node 3: Verified Target -->
-            <rect x="360" y="16" width="92" height="44" rx="10" fill="#0b1a14" stroke="rgba(52,211,153,0.35)" />
-            <text x="406" y="36" text-anchor="middle" fill="#34d399" font-size="10.5" font-family="JetBrains Mono, monospace">Target API</text>
-            <text x="406" y="50" text-anchor="middle" fill="#6ee7b7" font-size="9" font-family="JetBrains Mono, monospace">TLS 1.3 ✓</text>
+            <rect x="360" y="16" width="92" height="44" rx="10" fill="var(--svg-ok-bg)" stroke="var(--svg-ok-border)" />
+            <text x="406" y="36" text-anchor="middle" fill="var(--svg-ok-text)" font-size="10.5" font-family="JetBrains Mono, monospace">Target API</text>
+            <text x="406" y="50" text-anchor="middle" fill="var(--svg-ok-text)" font-size="9" font-family="JetBrains Mono, monospace">TLS 1.3 ✓</text>
 
             <!-- Node 4: Blocked 302 -->
-            <rect x="360" y="68" width="92" height="40" rx="10" fill="#1d0b0d" stroke="rgba(255,69,58,0.4)" />
-            <text x="406" y="86" text-anchor="middle" fill="#ff453a" font-size="10" font-weight="600" font-family="JetBrains Mono, monospace">302 Evil</text>
-            <text x="406" y="99" text-anchor="middle" fill="#fda4af" font-size="8.5" font-family="JetBrains Mono, monospace">BLOCKED ✗</text>
+            <rect x="360" y="68" width="92" height="40" rx="10" fill="var(--svg-err-bg)" stroke="var(--svg-err-border)" />
+            <text x="406" y="86" text-anchor="middle" fill="var(--svg-err-text)" font-size="10" font-weight="600" font-family="JetBrains Mono, monospace">302 Evil</text>
+            <text x="406" y="99" text-anchor="middle" fill="var(--svg-err-text)" font-size="8.5" font-family="JetBrains Mono, monospace">BLOCKED ✗</text>
           </svg>
         </div>
       </article>
@@ -205,7 +204,7 @@ const keyCells = [
       <!-- Right: Interactive 24-Key Hardware LED Matrix -->
       <article
         data-reveal-item
-        class="instrument-panel flex flex-col justify-between border border-white/[0.09] p-6 sm:p-8 lg:col-span-6"
+        class="instrument-panel flex flex-col justify-between border border-black/[0.08] p-6 sm:p-8 lg:col-span-6 dark:border-white/[0.09]"
       >
         <div>
           <div class="flex items-center justify-between gap-2">
@@ -217,15 +216,15 @@ const keyCells = [
               id="key-matrix-prune-btn"
               data-prune-label={isZh ? '剔除失效 (6)' : 'Prune Invalid (6)'}
               data-reset-label={isZh ? '重置 24 把密钥' : 'Reset 24 Keys'}
-              class="font-mono-tech cursor-pointer rounded-full border border-white/15 bg-white/[0.06] px-3 py-1 text-[11px] font-medium text-white transition-all hover:bg-white hover:text-[#050507] active:scale-95"
+              class="font-mono-tech cursor-pointer rounded-full border border-black/15 bg-black/[0.04] px-3 py-1 text-[11px] font-medium text-zinc-900 transition-all hover:bg-zinc-950 hover:text-white active:scale-95 dark:border-white/15 dark:bg-white/[0.06] dark:text-white dark:hover:bg-white dark:hover:text-[#050507]"
             >
               {isZh ? '剔除失效 (6)' : 'Prune Invalid (6)'}
             </button>
           </div>
-          <h3 class="mt-3 text-xl font-bold tracking-tight text-white sm:text-2xl">
+          <h3 class="mt-3 text-xl font-bold tracking-tight text-zinc-950 sm:text-2xl dark:text-white">
             {isZh ? '24 把密钥并发清洗，一键导出真活池' : 'Cleanse 24 Keys Concurrently & Export Valid Pool'}
           </h3>
-          <p class="mt-2.5 text-sm leading-relaxed text-zinc-400">
+          <p class="mt-2.5 text-sm leading-relaxed text-zinc-600 dark:text-zinc-400">
             {
               isZh
                 ? '支持零消耗查余额或极简对话测活。点击右上角「剔除失效」按钮，实时体验剔除 401/欠费密钥并按 One-API 格式导出。'
@@ -234,12 +233,12 @@ const keyCells = [
           </p>
         </div>
 
-        <div class="mt-8 rounded-2xl border border-white/[0.07] bg-black/50 p-5">
+        <div class="mt-8 rounded-2xl border border-black/[0.07] bg-[#f4f5f8] p-5 dark:border-white/[0.07] dark:bg-black/50">
           <div class="font-mono-tech mb-3.5 flex items-center justify-between text-[11px]">
-            <span id="key-matrix-summary" class="text-zinc-300">
+            <span id="key-matrix-summary" class="text-zinc-700 dark:text-zinc-300">
               {isZh ? '18 有效 · 3 欠费 · 2 失效 · 1 限流' : '18 Active · 3 Quota · 2 Invalid · 1 429'}
             </span>
-            <span class="text-emerald-400">$428.50</span>
+            <span class="font-semibold text-emerald-600 dark:text-emerald-400">$428.50</span>
           </div>
           <div id="key-matrix-grid" class="grid grid-cols-8 gap-2">
             {
@@ -247,11 +246,15 @@ const keyCells = [
                 <div
                   data-key-state={st}
                   class:list={[
-                    'key-led-cell font-mono-tech flex h-8 items-center justify-center rounded-md border text-[10px] transition-all duration-300',
-                    st === 'active' && 'border-emerald-400/25 bg-emerald-400/10 text-emerald-300',
-                    st === 'quota' && 'border-amber-400/25 bg-amber-400/10 text-amber-300',
-                    st === 'invalid' && 'border-[#ff453a]/35 bg-[#ff453a]/12 text-[#ff453a]',
-                    st === 'rate' && 'border-white/15 bg-white/[0.06] text-zinc-300',
+                    'key-led-cell font-mono-tech flex h-8 items-center justify-center rounded-md border text-[10px] font-medium transition-all duration-300',
+                    st === 'active' &&
+                      'border-emerald-500/30 bg-emerald-500/12 text-emerald-700 dark:border-emerald-400/25 dark:bg-emerald-400/10 dark:text-emerald-300',
+                    st === 'quota' &&
+                      'border-amber-500/35 bg-amber-500/12 text-amber-700 dark:border-amber-400/25 dark:bg-amber-400/10 dark:text-amber-300',
+                    st === 'invalid' &&
+                      'border-rose-500/35 bg-rose-500/12 text-rose-700 dark:border-[#ff453a]/35 dark:bg-[#ff453a]/12 dark:text-[#ff453a]',
+                    st === 'rate' &&
+                      'border-black/15 bg-white text-zinc-600 dark:border-white/15 dark:bg-white/[0.06] dark:text-zinc-300',
                   ]}
                 >
                   {String(idx + 1).padStart(2, '0')}
@@ -263,28 +266,28 @@ const keyCells = [
       </article>
     </div>
 
-    <!-- ROW 3: Quiet Architectural 3-Column Feature Strip (A/B Drift · 9 Probes · MenuBar Studio) -->
+    <!-- ROW 3: Quiet Architectural 3-Column Feature Strip -->
     <div
       data-reveal-item
-      class="mt-6 grid divide-y divide-white/[0.08] overflow-hidden rounded-[20px] border border-white/[0.09] bg-[#0a0b0e]/85 md:grid-cols-3 md:divide-x md:divide-y-0"
+      class="mt-6 grid divide-y divide-black/[0.07] overflow-hidden rounded-[20px] border border-black/[0.08] bg-white shadow-[0_20px_50px_-24px_rgba(15,23,42,0.09)] md:grid-cols-3 md:divide-x md:divide-y-0 dark:divide-white/[0.08] dark:border-white/[0.09] dark:bg-[#0a0b0e]/85 dark:shadow-none"
     >
       <div class="p-7">
         <div class="font-mono-tech text-[11px] text-zinc-500 uppercase">
           04 · A/B DRIFT DIFF
         </div>
-        <h4 class="mt-2.5 text-base font-semibold text-white">
+        <h4 class="mt-2.5 text-base font-semibold text-zinc-950 dark:text-white">
           {isZh ? '历史横向对比，抓出暗中降级' : 'Side-by-Side Drift Detection'}
         </h4>
-        <p class="mt-2 text-xs leading-relaxed text-zinc-400">
+        <p class="mt-2 text-xs leading-relaxed text-zinc-600 dark:text-zinc-400">
           {
             isZh
               ? '本地 SQLite 留存完整请求与响应头，任意两次验真一键对比首字延迟涨跌与返回模型漂移。'
               : 'Compare any two historical SQLite runs to expose latency regressions and silent model swaps.'
           }
         </p>
-        <div class="font-mono-tech mt-5 flex items-center justify-between border-t border-white/[0.06] pt-3.5 text-[11px]">
+        <div class="font-mono-tech mt-5 flex items-center justify-between border-t border-black/[0.06] pt-3.5 text-[11px] dark:border-white/[0.06]">
           <span class="text-zinc-500">Tue 238ms</span>
-          <span class="text-[#ff453a]">Fri 642ms · Drift +1</span>
+          <span class="text-[#e11d48] dark:text-[#ff453a]">Fri 642ms · Drift +1</span>
         </div>
       </div>
 
@@ -292,17 +295,17 @@ const keyCells = [
         <div class="font-mono-tech text-[11px] text-zinc-500 uppercase">
           05 · 9 MICRO-PROBES
         </div>
-        <h4 class="mt-2.5 text-base font-semibold text-white">
+        <h4 class="mt-2.5 text-base font-semibold text-zinc-950 dark:text-white">
           {isZh ? '主动微探针 × models.dev 目录' : 'Active Micro-Probes × models.dev'}
         </h4>
-        <p class="mt-2 text-xs leading-relaxed text-zinc-400">
+        <p class="mt-2 text-xs leading-relaxed text-zinc-600 dark:text-zinc-400">
           {
             isZh
               ? '区分「上游元数据宣称」与「微探针实测通过」，覆盖 Vision / Tools / Reasoning / JSON 与 ETag 增量定价目录。'
               : 'Separates claimed metadata from live-verified Vision, Tools, Reasoning, and JSON Schema probes.'
           }
         </p>
-        <div class="font-mono-tech mt-5 flex items-center gap-3 border-t border-white/[0.06] pt-3.5 text-[11px] text-zinc-300">
+        <div class="font-mono-tech mt-5 flex items-center gap-3 border-t border-black/[0.06] pt-3.5 text-[11px] text-zinc-700 dark:border-white/[0.06] dark:text-zinc-300">
           <span>Vision ✓</span>
           <span>Tools ✓</span>
           <span>Reason ✓</span>
@@ -314,19 +317,19 @@ const keyCells = [
         <div class="font-mono-tech text-[11px] text-zinc-500 uppercase">
           06 · MENUBAR &amp; PROXY
         </div>
-        <h4 class="mt-2.5 text-base font-semibold text-white">
+        <h4 class="mt-2.5 text-base font-semibold text-zinc-950 dark:text-white">
           {isZh ? '状态栏极速小窗与智能代理分流' : 'Menu Bar Popover & Proxy Bypass'}
         </h4>
-        <p class="mt-2 text-xs leading-relaxed text-zinc-400">
+        <p class="mt-2 text-xs leading-relaxed text-zinc-600 dark:text-zinc-400">
           {
             isZh
               ? '点击菜单栏图标秒呼极速验活小窗；支持 HTTP / SOCKS5h 代理，且 Ollama / LM Studio 等局域网地址自动直连。'
               : 'Instant menu bar quick-probe popover with HTTP/SOCKS5h proxy support and automatic LAN direct bypass.'
           }
         </p>
-        <div class="font-mono-tech mt-5 flex items-center justify-between border-t border-white/[0.06] pt-3.5 text-[11px] text-zinc-400">
+        <div class="font-mono-tech mt-5 flex items-center justify-between border-t border-black/[0.06] pt-3.5 text-[11px] text-zinc-500 dark:border-white/[0.06] dark:text-zinc-400">
           <span>⌘⇧V Quick Probe</span>
-          <span class="text-emerald-400">LAN Direct</span>
+          <span class="text-emerald-600 dark:text-emerald-400">LAN Direct</span>
         </div>
       </div>
     </div>
@@ -334,7 +337,6 @@ const keyCells = [
 </section>
 
 <script>
-  // 1. Interactive Optical X-Ray Lens (pointer hover + touch drag)
   const stage = document.getElementById('xray-lens-stage');
   const truthLayer = document.getElementById('xray-truth-layer');
   const handle = document.getElementById('xray-lens-handle');
@@ -352,7 +354,6 @@ const keyCells = [
     });
   }
 
-  // 2. Interactive 24-Key Hardware Matrix Prune Animation
   const pruneBtn = document.getElementById('key-matrix-prune-btn');
   const summaryEl = document.getElementById('key-matrix-summary');
   const cells = Array.from(document.querySelectorAll<HTMLElement>('.key-led-cell'));

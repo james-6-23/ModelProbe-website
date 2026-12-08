@@ -12,7 +12,7 @@ const isZh = locale === 'zh';
 ---
 
 <section class="relative overflow-hidden pt-16 pb-24 sm:pt-24 sm:pb-32">
-  <!-- Interactive Precision Dot-Matrix & Monochrome Oscilloscope Canvas -->
+  <!-- Interactive Precision Dot-Matrix & Oscilloscope Canvas (Dual Theme) -->
   <canvas
     id="hero-signal-canvas"
     aria-hidden="true"
@@ -28,14 +28,14 @@ const isZh = locale === 'zh';
           href={RELEASES_PAGE}
           target="_blank"
           rel="noopener noreferrer"
-          class="group inline-flex items-center gap-2.5 rounded-full border border-white/[0.09] bg-white/[0.03] px-3.5 py-1 text-xs text-zinc-400 transition-all hover:border-white/20 hover:bg-white/[0.06] hover:text-zinc-200"
+          class="group inline-flex items-center gap-2.5 rounded-full border border-black/[0.08] bg-white/80 px-3.5 py-1 text-xs text-zinc-600 shadow-xs transition-all hover:border-black/20 hover:bg-white hover:text-zinc-950 dark:border-white/[0.09] dark:bg-white/[0.03] dark:text-zinc-400 dark:shadow-none dark:hover:border-white/20 dark:hover:bg-white/[0.06] dark:hover:text-zinc-200"
         >
           <span class="relative flex h-1.5 w-1.5">
-            <span class="animate-radar absolute inline-flex h-full w-full rounded-full bg-emerald-400"></span>
-            <span class="relative inline-flex h-1.5 w-1.5 rounded-full bg-emerald-400"></span>
+            <span class="animate-radar absolute inline-flex h-full w-full rounded-full bg-emerald-500 dark:bg-emerald-400"></span>
+            <span class="relative inline-flex h-1.5 w-1.5 rounded-full bg-emerald-500 dark:bg-emerald-400"></span>
           </span>
           <span class="font-mono-tech text-[11px]">{t.releasePill}</span>
-          <span class="text-zinc-500 transition-transform duration-300 group-hover:translate-x-0.5">→</span>
+          <span class="text-zinc-400 transition-transform duration-300 group-hover:translate-x-0.5 dark:text-zinc-500">→</span>
         </a>
       </div>
 
@@ -50,7 +50,7 @@ const isZh = locale === 'zh';
           <span data-hero-line class="text-titanium-dim block pb-2">
             {isZh ? t.titleLine2 : (
               <>
-                True <span class="font-serif-accent text-white not-italic tracking-[-0.01em] font-normal italic">Models</span> &amp; Capabilities
+                True <span class="font-serif-accent font-normal tracking-[-0.01em] text-zinc-950 italic dark:text-white">Models</span> &amp; Capabilities
               </>
             )}
           </span>
@@ -60,12 +60,12 @@ const isZh = locale === 'zh';
       <!-- Calm, Restrained Subtitle -->
       <p
         data-hero-fade
-        class="mx-auto mt-7 max-w-2xl text-[15px] leading-[1.75] text-zinc-400 sm:text-[17px]"
+        class="mx-auto mt-7 max-w-2xl text-[15px] leading-[1.75] text-zinc-600 sm:text-[17px] dark:text-zinc-400"
       >
         {t.subtitle}
       </p>
 
-      <!-- Ceramic White & Hairline Obsidian Dual CTAs -->
+      <!-- Dual Theme Primary & Ghost CTAs -->
       <div
         data-hero-fade
         class="mt-10 flex flex-col items-center justify-center gap-3.5 sm:flex-row"
@@ -88,7 +88,7 @@ const isZh = locale === 'zh';
           data-magnetic
           class="btn-obsidian inline-flex h-12 w-full items-center justify-center gap-2.5 px-7 text-[14px] font-medium sm:w-auto"
         >
-          <svg class="h-4 w-4 fill-current text-zinc-300" viewBox="0 0 24 24" aria-hidden="true">
+          <svg class="h-4 w-4 fill-current text-zinc-700 dark:text-zinc-300" viewBox="0 0 24 24" aria-hidden="true">
             <path
               d="M12 0C5.37 0 0 5.37 0 12c0 5.31 3.435 9.795 8.205 11.385.6.105.825-.255.825-.57 0-.285-.015-1.23-.015-2.235-3.015.555-3.795-.735-4.035-1.41-.135-.345-.72-1.41-1.23-1.695-.42-.225-1.02-.78-.015-.795.945-.015 1.62.87 1.845 1.23 1.08 1.815 2.805 1.305 3.495.99.105-.78.42-1.305.765-1.605-2.67-.3-5.46-1.335-5.46-5.925 0-1.305.465-2.385 1.23-3.225-.12-.3-.54-1.53.12-3.18 0 0 1.005-.315 3.3 1.23.96-.27 1.98-.405 3-.405s2.04.135 3 .405c2.295-1.56 3.3-1.23 3.3-1.23.66 1.65.24 2.88.12 3.18.765.84 1.23 1.905 1.23 3.225 0 4.605-2.805 5.625-5.475 5.925.435.375.81 1.095.81 2.22 0 1.605-.015 2.895-.015 3.3 0 .315.225.69.825.57A12.02 12.02 0 0024 12c0-6.63-5.37-12-12-12z"
             ></path>
@@ -103,15 +103,15 @@ const isZh = locale === 'zh';
       <EndpointLabSimulator locale={locale} />
     </div>
 
-    <!-- Quiet Architectural Specification Bar (Replacing Noisy Metric Cards) -->
+    <!-- Quiet Architectural Specification Bar -->
     <div
       data-reveal-group
-      class="mx-auto mt-16 grid max-w-4xl grid-cols-2 divide-y divide-white/[0.07] border-y border-white/[0.07] sm:grid-cols-4 sm:divide-x sm:divide-y-0"
+      class="mx-auto mt-16 grid max-w-4xl grid-cols-2 divide-y divide-black/[0.07] border-y border-black/[0.07] sm:grid-cols-4 sm:divide-x sm:divide-y-0 dark:divide-white/[0.07] dark:border-white/[0.07]"
     >
       {
         t.metrics.map((m) => (
           <div data-reveal-item class="px-5 py-6 text-center">
-            <div class="font-mono-tech text-lg font-semibold tracking-tight text-white sm:text-xl">
+            <div class="font-mono-tech text-lg font-semibold tracking-tight text-zinc-950 sm:text-xl dark:text-white">
               {m.value}
             </div>
             <div class="mt-1 text-xs text-zinc-500">{m.label}</div>
@@ -123,7 +123,7 @@ const isZh = locale === 'zh';
 </section>
 
 <script>
-  // Precision Optical Dot-Matrix & Monochrome Diagnostic Heartbeat Oscilloscope
+  // Dual-Theme Precision Optical Dot-Matrix & Diagnostic Heartbeat Oscilloscope
   const canvas = document.getElementById('hero-signal-canvas') as HTMLCanvasElement | null;
   if (canvas) {
     const ctx = canvas.getContext('2d');
@@ -158,7 +158,6 @@ const isZh = locale === 'zh';
       { passive: true },
     );
 
-    // Signature ModelProbe diagnostic spike shape: flat -> dip -> sharp peak -> undershoot -> settle
     const probeWave = (u: number) => {
       const dip = -0.18 * Math.exp(-Math.pow((u + 0.34) / 0.12, 2));
       const peak = 1.0 * Math.exp(-Math.pow(u / 0.11, 2));
@@ -169,9 +168,14 @@ const isZh = locale === 'zh';
 
     const draw = () => {
       if (!ctx) return;
+      const isDark = document.documentElement.classList.contains('dark');
       ctx.clearRect(0, 0, w, h);
 
-      // 1. Calibrated Architectural Dot Matrix with cursor gravitational luminance
+      const dotRGB = isDark ? '255, 255, 255' : '9, 10, 13';
+      const baseAlpha = isDark ? 0.14 : 0.12;
+      const boostAlpha = isDark ? 0.32 : 0.26;
+
+      // 1. Architectural Dot Matrix
       const gap = 38;
       const cols = Math.ceil(w / gap);
       const rows = Math.ceil(h / gap);
@@ -182,33 +186,31 @@ const isZh = locale === 'zh';
         const y = r * gap;
         for (let c = 0; c <= cols; c++) {
           const x = c * gap;
-          // Radial studio vignette fade
           const dxC = (x - centerX) / (w * 0.48);
           const dyC = (y - centerY) / (h * 0.54);
           const vignette = Math.max(0, 1 - (dxC * dxC + dyC * dyC));
           if (vignette <= 0.02) continue;
 
-          // Pointer proximity illumination
           const distPtr = Math.hypot(x - ptrX, y - ptrY);
-          const boost = distPtr < 170 ? (1 - distPtr / 170) * 0.32 : 0;
+          const boost = distPtr < 170 ? (1 - distPtr / 170) * boostAlpha : 0;
 
-          const alpha = vignette * 0.14 + boost;
-          ctx.fillStyle = `rgba(255, 255, 255, ${alpha.toFixed(3)})`;
+          const alpha = vignette * baseAlpha + boost;
+          ctx.fillStyle = `rgba(${dotRGB}, ${alpha.toFixed(3)})`;
           ctx.fillRect(x - 0.6, y - 0.6, 1.3, 1.3);
         }
       }
 
-      // 2. Crisp Monochrome Silver Oscilloscope Pulse sweeping silently across the background horizon
+      // 2. Oscilloscope Pulse Trace
       const baseY = h * 0.58;
       const sweepSpan = w * 1.15;
       const pulseCenter = ((t * 165) % sweepSpan) - w * 0.08;
 
       const lineGrad = ctx.createLinearGradient(0, baseY, w, baseY);
-      lineGrad.addColorStop(0, 'rgba(255, 255, 255, 0)');
-      lineGrad.addColorStop(0.18, 'rgba(255, 255, 255, 0.08)');
-      lineGrad.addColorStop(0.5, 'rgba(255, 255, 255, 0.24)');
-      lineGrad.addColorStop(0.82, 'rgba(255, 255, 255, 0.08)');
-      lineGrad.addColorStop(1, 'rgba(255, 255, 255, 0)');
+      lineGrad.addColorStop(0, `rgba(${dotRGB}, 0)`);
+      lineGrad.addColorStop(0.18, `rgba(${dotRGB}, ${isDark ? 0.08 : 0.06})`);
+      lineGrad.addColorStop(0.5, `rgba(${dotRGB}, ${isDark ? 0.24 : 0.2})`);
+      lineGrad.addColorStop(0.82, `rgba(${dotRGB}, ${isDark ? 0.08 : 0.06})`);
+      lineGrad.addColorStop(1, `rgba(${dotRGB}, 0)`);
 
       ctx.beginPath();
       for (let x = 0; x <= w; x += 3) {
@@ -221,7 +223,7 @@ const isZh = locale === 'zh';
       ctx.lineWidth = 1.25;
       ctx.stroke();
 
-      // Secondary ghost echo trace
+      // Secondary precision echo trace
       ctx.beginPath();
       for (let x = 0; x <= w; x += 4) {
         const u = (x - (pulseCenter - 36)) / 135;
@@ -229,22 +231,22 @@ const isZh = locale === 'zh';
         if (x === 0) ctx.moveTo(x, y);
         else ctx.lineTo(x, y);
       }
-      ctx.strokeStyle = 'rgba(125, 211, 252, 0.11)';
+      ctx.strokeStyle = isDark ? 'rgba(125, 211, 252, 0.11)' : 'rgba(2, 132, 199, 0.12)';
       ctx.lineWidth = 1;
       ctx.stroke();
 
-      // Glowing precision tip dot on the primary pulse leading edge
+      // Leading tip dot
       const tipX = pulseCenter + 85;
       if (tipX > 40 && tipX < w - 40) {
         const tipGlow = ctx.createRadialGradient(tipX, baseY, 0, tipX, baseY, 18);
-        tipGlow.addColorStop(0, 'rgba(255, 255, 255, 0.55)');
-        tipGlow.addColorStop(1, 'rgba(255, 255, 255, 0)');
+        tipGlow.addColorStop(0, isDark ? 'rgba(255, 255, 255, 0.55)' : 'rgba(9, 10, 13, 0.28)');
+        tipGlow.addColorStop(1, `rgba(${dotRGB}, 0)`);
         ctx.fillStyle = tipGlow;
         ctx.beginPath();
         ctx.arc(tipX, baseY, 18, 0, Math.PI * 2);
         ctx.fill();
 
-        ctx.fillStyle = '#ffffff';
+        ctx.fillStyle = isDark ? '#ffffff' : '#090a0d';
         ctx.beginPath();
         ctx.arc(tipX, baseY, 2, 0, Math.PI * 2);
         ctx.fill();
@@ -257,6 +259,9 @@ const isZh = locale === 'zh';
     };
 
     draw();
+    window.addEventListener('modelprobe:theme', () => {
+      if (prefersReduced || !visible) draw();
+    });
 
     if (!prefersReduced) {
       const io = new IntersectionObserver(

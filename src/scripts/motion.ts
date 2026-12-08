@@ -82,15 +82,27 @@ export function initMotion() {
     });
   }
 
-  // 4. Navbar subtle glass density transition on scroll
+  // 4. Navbar subtle glass density transition on scroll (dual theme)
   const nav = document.getElementById('site-navbar');
   if (nav) {
     const syncNav = () => {
       if (window.scrollY > 24) {
-        nav.classList.add('bg-[#050507]/80', 'border-white/[0.08]', 'backdrop-blur-2xl');
+        nav.classList.add(
+          'bg-[#f5f6f8]/82',
+          'dark:bg-[#050507]/80',
+          'border-black/[0.07]',
+          'dark:border-white/[0.08]',
+          'backdrop-blur-2xl',
+        );
         nav.classList.remove('border-transparent', 'bg-transparent');
       } else {
-        nav.classList.remove('bg-[#050507]/80', 'border-white/[0.08]', 'backdrop-blur-2xl');
+        nav.classList.remove(
+          'bg-[#f5f6f8]/82',
+          'dark:bg-[#050507]/80',
+          'border-black/[0.07]',
+          'dark:border-white/[0.08]',
+          'backdrop-blur-2xl',
+        );
         nav.classList.add('border-transparent', 'bg-transparent');
       }
     };
@@ -201,16 +213,17 @@ export function initMotion() {
 
     const activateStage = (activeIdx: number) => {
       stageCards.forEach((card, i) => {
+        const bar = card.querySelector('[data-stage-bar]');
         if (i === activeIdx) {
           card.classList.add('opacity-100');
           card.classList.remove('opacity-35');
-          card.querySelector('[data-stage-bar]')?.classList.add('scale-y-100', 'bg-white');
-          card.querySelector('[data-stage-bar]')?.classList.remove('scale-y-0', 'bg-white/20');
+          bar?.classList.add('scale-y-100', 'bg-[#090a0d]', 'dark:bg-white');
+          bar?.classList.remove('scale-y-0', 'bg-black/15', 'dark:bg-white/20');
         } else {
           card.classList.remove('opacity-100');
           card.classList.add('opacity-35');
-          card.querySelector('[data-stage-bar]')?.classList.remove('scale-y-100', 'bg-white');
-          card.querySelector('[data-stage-bar]')?.classList.add('scale-y-0', 'bg-white/20');
+          bar?.classList.remove('scale-y-100', 'bg-[#090a0d]', 'dark:bg-white');
+          bar?.classList.add('scale-y-0', 'bg-black/15', 'dark:bg-white/20');
         }
       });
 

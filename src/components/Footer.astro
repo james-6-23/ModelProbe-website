@@ -16,13 +16,13 @@ const t = UI_COPY[locale].footer;
 const isZh = locale === 'zh';
 ---
 
-<footer class="relative border-t border-white/[0.07] bg-[#050507] py-16">
+<footer class="relative border-t border-black/[0.07] bg-[#f5f6f8] py-16 dark:border-white/[0.07] dark:bg-[#050507]">
   <div class="mx-auto max-w-6xl px-5 sm:px-8">
     <div class="grid gap-10 md:grid-cols-12">
       <div class="md:col-span-6">
         <div class="flex items-center gap-2.5">
           <img src="/brand-logo.png" alt="ModelProbe" width="24" height="24" class="h-6 w-6 rounded-[6px]" />
-          <span class="text-sm font-semibold tracking-tight text-white">ModelProbe</span>
+          <span class="text-sm font-semibold tracking-tight text-zinc-950 dark:text-white">ModelProbe</span>
           <span class="font-mono-tech text-[11px] text-zinc-500">· {t.license}</span>
         </div>
         <p class="mt-3.5 max-w-sm text-xs leading-relaxed text-zinc-500">
@@ -34,24 +34,24 @@ const isZh = locale === 'zh';
         <div class="font-mono-tech text-[11px] tracking-wider text-zinc-500 uppercase">
           {isZh ? '核心架构' : 'Workspace'}
         </div>
-        <ul class="font-mono-tech mt-3.5 space-y-2.5 text-xs text-zinc-400">
+        <ul class="font-mono-tech mt-3.5 space-y-2.5 text-xs text-zinc-600 dark:text-zinc-400">
           <li>
-            <a href={`${GITHUB_REPO}/tree/main/crates/modelprobe-core`} target="_blank" rel="noopener noreferrer" class="transition-colors hover:text-white">
+            <a href={`${GITHUB_REPO}/tree/main/crates/modelprobe-core`} target="_blank" rel="noopener noreferrer" class="transition-colors hover:text-zinc-950 dark:hover:text-white">
               crates/modelprobe-core
             </a>
           </li>
           <li>
-            <a href={`${GITHUB_REPO}/tree/main/crates/modelprobe-cli`} target="_blank" rel="noopener noreferrer" class="transition-colors hover:text-white">
+            <a href={`${GITHUB_REPO}/tree/main/crates/modelprobe-cli`} target="_blank" rel="noopener noreferrer" class="transition-colors hover:text-zinc-950 dark:hover:text-white">
               crates/modelprobe-cli
             </a>
           </li>
           <li>
-            <a href={`${GITHUB_REPO}/tree/main/src-tauri`} target="_blank" rel="noopener noreferrer" class="transition-colors hover:text-white">
+            <a href={`${GITHUB_REPO}/tree/main/src-tauri`} target="_blank" rel="noopener noreferrer" class="transition-colors hover:text-zinc-950 dark:hover:text-white">
               src-tauri
             </a>
           </li>
           <li>
-            <a href={`${GITHUB_REPO}/blob/main/CONTRACT.md`} target="_blank" rel="noopener noreferrer" class="transition-colors hover:text-white">
+            <a href={`${GITHUB_REPO}/blob/main/CONTRACT.md`} target="_blank" rel="noopener noreferrer" class="transition-colors hover:text-zinc-950 dark:hover:text-white">
               CONTRACT.md
             </a>
           </li>
@@ -62,24 +62,24 @@ const isZh = locale === 'zh';
         <div class="font-mono-tech text-[11px] tracking-wider text-zinc-500 uppercase">
           {isZh ? '链接' : 'Links'}
         </div>
-        <ul class="mt-3.5 space-y-2.5 text-xs text-zinc-400">
+        <ul class="mt-3.5 space-y-2.5 text-xs text-zinc-600 dark:text-zinc-400">
           <li>
-            <a href={GITHUB_REPO} target="_blank" rel="noopener noreferrer" class="transition-colors hover:text-white">
+            <a href={GITHUB_REPO} target="_blank" rel="noopener noreferrer" class="transition-colors hover:text-zinc-950 dark:hover:text-white">
               GitHub Repository ↗
             </a>
           </li>
           <li>
-            <a href={RELEASES_PAGE} target="_blank" rel="noopener noreferrer" class="transition-colors hover:text-white">
+            <a href={RELEASES_PAGE} target="_blank" rel="noopener noreferrer" class="transition-colors hover:text-zinc-950 dark:hover:text-white">
               Releases &amp; SHA256SUMS ↗
             </a>
           </li>
           <li>
-            <a href="https://github.com/james-6-23/Keypool" target="_blank" rel="noopener noreferrer" class="transition-colors hover:text-white">
+            <a href="https://github.com/james-6-23/Keypool" target="_blank" rel="noopener noreferrer" class="transition-colors hover:text-zinc-950 dark:hover:text-white">
               Keypool ({isZh ? '姊妹项目' : 'Sister Project'}) ↗
             </a>
           </li>
           <li>
-            <a href={WEBSITE_REPO} target="_blank" rel="noopener noreferrer" class="transition-colors hover:text-white">
+            <a href={WEBSITE_REPO} target="_blank" rel="noopener noreferrer" class="transition-colors hover:text-zinc-950 dark:hover:text-white">
               {isZh ? '官网源码 ↗' : 'Website Source ↗'}
             </a>
           </li>
@@ -87,13 +87,13 @@ const isZh = locale === 'zh';
       </div>
     </div>
 
-    <div class="mt-12 flex flex-col items-center justify-between gap-3 border-t border-white/[0.06] pt-6 text-xs text-zinc-600 sm:flex-row">
+    <div class="mt-12 flex flex-col items-center justify-between gap-3 border-t border-black/[0.06] pt-6 text-xs text-zinc-500 sm:flex-row dark:border-white/[0.06] dark:text-zinc-600">
       <span>© {new Date().getFullYear()} james-6-23 · {t.builtWith}</span>
       <div class="flex items-center gap-4">
-        <a href="/" class:list={[locale === 'zh' ? 'text-white' : 'hover:text-zinc-300']}>
+        <a href="/" class:list={[locale === 'zh' ? 'font-medium text-zinc-950 dark:text-white' : 'hover:text-zinc-950 dark:hover:text-zinc-300']}>
           简体中文
         </a>
-        <a href="/en/" class:list={[locale === 'en' ? 'text-white' : 'hover:text-zinc-300']}>
+        <a href="/en/" class:list={[locale === 'en' ? 'font-medium text-zinc-950 dark:text-white' : 'hover:text-zinc-950 dark:hover:text-zinc-300']}>
           English
         </a>
       </div>
