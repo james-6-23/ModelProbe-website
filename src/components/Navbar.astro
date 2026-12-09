@@ -1,5 +1,6 @@
 ---
-import { UI_COPY, GITHUB_REPO, LATEST_VERSION, type Locale } from '../data/site';
+import { UI_COPY, GITHUB_REPO, type Locale } from '../data/site';
+import { getLatestRelease } from '../lib/release';
 
 interface Props {
   locale: Locale;
@@ -9,6 +10,7 @@ const { locale } = Astro.props;
 const t = UI_COPY[locale].nav;
 const homeHref = locale === 'zh' ? '/' : '/en/';
 const isZh = locale === 'zh';
+const release = await getLatestRelease();
 ---
 
 <header
@@ -31,8 +33,8 @@ const isZh = locale === 'zh';
       <span class="text-[15px] font-semibold tracking-[-0.02em] text-zinc-950 dark:text-white">
         ModelProbe
       </span>
-      <span class="font-mono-tech hidden text-[11px] text-zinc-500 sm:inline">
-        v{LATEST_VERSION}
+      <span class="font-mono-tech hidden text-[11px] text-zinc-500 sm:inline" data-release-tag>
+        {release.tag}
       </span>
     </a>
 

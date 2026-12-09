@@ -2,7 +2,7 @@ export type Locale = 'zh' | 'en';
 
 export const GITHUB_REPO = 'https://github.com/james-6-23/ModelProbe';
 export const WEBSITE_REPO = 'https://github.com/james-6-23/ModelProbe-website';
-export const LATEST_VERSION = '0.1.0';
+export const LATEST_VERSION = '0.1.1';
 export const RELEASE_TAG = `v${LATEST_VERSION}`;
 export const RELEASE_BASE = `${GITHUB_REPO}/releases/download/${RELEASE_TAG}`;
 export const RELEASES_PAGE = `${GITHUB_REPO}/releases`;
