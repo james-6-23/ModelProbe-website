@@ -328,18 +328,23 @@ export function initMotion() {
       if (restoredY !== null && group.getBoundingClientRect().top < window.innerHeight * 0.95) {
         return;
       }
-      gsap.from(items, {
-        y: 28,
-        opacity: 0,
-        duration: 0.9,
-        stagger: 0.08,
-        ease: 'power3.out',
-        scrollTrigger: {
-          trigger: group,
-          start: 'top 84%',
-          once: true,
+      gsap.fromTo(
+        items,
+        { y: 28, opacity: 0 },
+        {
+          y: 0,
+          opacity: 1,
+          duration: 0.9,
+          stagger: 0.08,
+          ease: 'power3.out',
+          clearProps: 'transform,opacity',
+          scrollTrigger: {
+            trigger: group,
+            start: 'top 84%',
+            once: true,
+          },
         },
-      });
+      );
     });
 
     if (restoredY !== null) {

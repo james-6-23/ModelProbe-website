@@ -29,8 +29,8 @@ export interface ResolvedRelease {
   platforms: PlatformReleaseGroup[];
 }
 
-export const FALLBACK_VERSION = '0.1.1';
-export const FALLBACK_PUBLISHED_AT = '2026-12-08T22:54:49Z';
+export const FALLBACK_VERSION = '0.1.4';
+export const FALLBACK_PUBLISHED_AT = '2026-12-09T16:33:42Z';
 
 const FALLBACK_SIZES: Record<string, number> = {
   'ModelProbe-0.1.1-macos-universal.dmg': 10844276,
@@ -140,9 +140,9 @@ export function buildReleaseModel(
         ),
         makeAsset(
           `ModelProbe-${cleanVersion}-windows-x64-portable.zip`,
-          'Portable (.zip)',
-          '绿色免安装解压即用',
-          'Zero-install portable archive',
+          'Portable (.zip) + CLI',
+          '绿色免安装，同时内置桌面端与 modelprobe-cli.exe',
+          'Zero-install ZIP bundling desktop app + modelprobe-cli.exe',
           'x64',
           'archive',
         ),
@@ -156,9 +156,9 @@ export function buildReleaseModel(
         ),
         makeAsset(
           `ModelProbe-${cleanVersion}-windows-arm64-portable.zip`,
-          'ARM64 Portable (.zip)',
-          'ARM64 免安装绿色压缩包',
-          'Native ARM64 portable ZIP',
+          'ARM64 Portable + CLI',
+          'ARM64 免安装，内置桌面端与 modelprobe-cli.exe',
+          'Native ARM64 ZIP with desktop app + modelprobe-cli.exe',
           'ARM64',
           'archive',
         ),

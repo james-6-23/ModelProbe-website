@@ -1,0 +1,284 @@
+---
+import type { Locale } from '../data/site';
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const isZh = locale === 'zh';
+
+const galleryShots = [
+  {
+    id: 'endpoint-lab',
+    tab: isZh ? '接口验真工作台' : 'Endpoint Lab',
+    src: '/screenshots/endpoint-lab.webp',
+    alt: isZh
+      ? 'ModelProbe 接口验真工作台 — 多协议自动识别、真假模型核验与原始 HTTP 报文检视'
+      : 'ModelProbe Endpoint Lab — Multi-protocol auto-detection, counterfeit model check & raw HTTP inspector',
+    badge: '2560×1600 · 2× Retina',
+    caption: isZh
+      ? '多协议零消耗发现、@lobehub/icons v6 统一模型图标、真假模型核验与原始 HTTP 报文检视。'
+      : 'Zero-token protocol discovery, unified @lobehub/icons v6 model badges, counterfeit checks, and raw HTTP wire inspection.',
+  },
+  {
+    id: 'verification-history',
+    tab: isZh ? '历史台账与报文' : 'Ledger & History',
+    src: '/screenshots/verification-history.webp',
+    alt: isZh
+      ? 'ModelProbe 验真历史台账与脱敏 HTTP 报文检视'
+      : 'ModelProbe verification history ledger and masked HTTP trace inspector',
+    badge: 'SQLite WAL · Model Ledger',
+    caption: isZh
+      ? '本地 SQLite 归档按模型维度聚合台账，支持 Input / Output / Cache Token 统计、站点悬浮预览与双记录对比。'
+      : 'Local SQLite archive with per-model ledger tables, Input/Output/Cache token stats, hover previews, and side-by-side diffs.',
+  },
+  {
+    id: 'menubar-and-themes',
+    tab: isZh ? '菜单栏小窗与外观' : 'Menubar & Studio',
+    src: '/screenshots/menubar-and-themes.webp',
+    alt: isZh
+      ? 'ModelProbe 顶部菜单栏极速小窗与外观工作室'
+      : 'ModelProbe menu bar quick-probe popover and Appearance Studio',
+    badge: isZh ? '10 丝绸渐变 · 3 种材质' : '10 Silk Themes · 3 Materials',
+    caption: isZh
+      ? '无需唤醒主窗口即可在状态栏液态玻璃小窗内即贴即测，内置 10 款丝绸渐变主题与 3 种视觉材质。'
+      : 'Paste-and-probe straight from the Liquid Glass menu bar popover, backed by 10 silk gradient themes and 3 surface materials.',
+  },
+] as const;
+
+const materials = [
+  {
+    id: 'liquid',
+    label: isZh ? '液态玻璃' : 'Liquid Glass',
+    frameClass: 'from-sky-500/18 via-indigo-500/12 to-fuchsia-500/16',
+  },
+  {
+    id: 'crystal',
+    label: isZh ? '柔光磨砂水晶' : 'Frosted Crystal',
+    frameClass: 'from-emerald-500/15 via-teal-400/10 to-cyan-500/15',
+  },
+  {
+    id: 'solid',
+    label: isZh ? '极简纯色工程' : 'Solid Studio',
+    frameClass: 'from-zinc-500/10 via-zinc-400/5 to-zinc-500/10',
+  },
+] as const;
+
+const silkSwatches = [
+  '#3b82f6',
+  '#6366f1',
+  '#8b5cf6',
+  '#ec4899',
+  '#f43f5e',
+  '#f59e0b',
+  '#10b981',
+  '#14b8a6',
+  '#06b6d4',
+  '#64748b',
+];
+---
+
+<section id="gallery" class="relative scroll-mt-24 pt-0 pb-16 sm:pb-20">
+  <div class="hairline-divider mx-auto mb-16 max-w-6xl sm:mb-20"></div>
+
+  <div class="mx-auto max-w-6xl px-5 sm:px-8" data-reveal-group>
+    <!-- Header + View Switcher -->
+    <div class="flex flex-col justify-between gap-6 lg:flex-row lg:items-end" data-reveal-item>
+      <div class="max-w-2xl">
+        <div class="font-mono-tech text-[11px] font-medium tracking-[0.22em] text-zinc-500 uppercase">
+          {isZh ? '实机画廊 · 外观工作室' : 'RETINA CAPTURES · APPEARANCE STUDIO'}
+        </div>
+        <h2 class="text-titanium mt-4 text-3xl font-bold tracking-[-0.035em] sm:text-5xl sm:leading-[1.1]">
+          {isZh ? '2× Retina 实机界面，看得见的原生打磨' : '2× Retina Captures. Native Craftsmanship.'}
+        </h2>
+        <p class="mt-4 text-[15px] leading-relaxed text-zinc-600 sm:text-base dark:text-zinc-400">
+          {
+            isZh
+              ? '拒绝套壳网页感：基于 Tauri 2 + Rust 打造，统一升级 @lobehub/icons v6 模型图标，提供液态玻璃、柔光磨砂水晶与极简纯色三种视觉材质。'
+              : 'Built on Tauri 2 + Rust with unified @lobehub/icons v6 badges, 10 silk gradient themes, and three distinct macOS-grade surface materials.'
+          }
+        </p>
+      </div>
+
+      <!-- Segmented Gallery Tabs -->
+      <div
+        role="tablist"
+        aria-label={isZh ? '实机截图切换' : 'Product screenshots'}
+        class="inline-flex flex-wrap items-center gap-1 self-start rounded-full border border-black/[0.08] bg-white/85 p-1.5 shadow-[0_6px_24px_-8px_rgba(15,23,42,0.1)] backdrop-blur-xl lg:self-auto dark:border-white/[0.1] dark:bg-white/[0.04] dark:shadow-none"
+      >
+        {
+          galleryShots.map((shot, idx) => (
+            <button
+              type="button"
+              role="tab"
+              aria-selected={idx === 0 ? 'true' : 'false'}
+              data-gallery-tab={shot.id}
+              class:list={[
+                'gallery-tab-btn cursor-pointer rounded-full px-4 py-1.5 text-xs font-semibold transition-all focus:outline-none',
+                idx === 0
+                  ? 'bg-zinc-950 text-white shadow-sm dark:bg-white dark:text-[#050507]'
+                  : 'text-zinc-600 hover:text-zinc-950 dark:text-zinc-400 dark:hover:text-white',
+              ]}
+            >
+              {shot.tab}
+            </button>
+          ))
+        }
+      </div>
+    </div>
+
+    <!-- Framed Retina Showcase Stage -->
+    <div
+      id="product-gallery-stage"
+      data-reveal-item
+      data-shots={JSON.stringify(galleryShots)}
+      class="instrument-panel mt-10 border border-black/[0.08] p-3 sm:p-5 dark:border-white/[0.09]"
+    >
+      <!-- Ambient Material Frame -->
+      <div
+        id="gallery-ambient-frame"
+        class="relative overflow-hidden rounded-[16px] border border-black/[0.08] bg-gradient-to-br from-sky-500/18 via-indigo-500/12 to-fuchsia-500/16 p-2.5 transition-all duration-500 sm:p-4 dark:border-white/[0.09]"
+      >
+        <div class="relative aspect-[16/10] w-full overflow-hidden rounded-xl border border-black/10 bg-[#0a0b0e] shadow-[0_24px_60px_-20px_rgba(15,23,42,0.35)] dark:border-white/12">
+          {
+            galleryShots.map((shot, idx) => (
+              <img
+                src={shot.src}
+                alt={shot.alt}
+                width="1920"
+                height="1200"
+                loading={idx === 0 ? 'eager' : 'lazy'}
+                decoding="async"
+                data-gallery-img={shot.id}
+                class:list={[
+                  'absolute inset-0 h-full w-full object-cover object-top transition-opacity duration-300',
+                  idx === 0 ? 'opacity-100' : 'pointer-events-none opacity-0',
+                ]}
+              />
+            ))
+          }
+        </div>
+      </div>
+
+      <!-- Bottom Caption + Appearance Studio Material & Silk Swatches -->
+      <div class="mt-4 flex flex-col justify-between gap-4 px-2 pb-1 lg:flex-row lg:items-center">
+        <div class="min-w-0 flex-1">
+          <div class="flex flex-wrap items-center gap-2">
+            <span
+              id="gallery-shot-badge"
+              class="font-mono-tech rounded-md border border-black/[0.08] bg-[#f4f5f8] px-2 py-0.5 text-[10.5px] font-medium text-zinc-700 dark:border-white/[0.09] dark:bg-white/[0.05] dark:text-zinc-300"
+            >
+              {galleryShots[0].badge}
+            </span>
+            <span id="gallery-shot-caption" class="text-xs text-zinc-600 dark:text-zinc-400">
+              {galleryShots[0].caption}
+            </span>
+          </div>
+        </div>
+
+        <!-- Appearance Studio Material Switcher + 10 Silk Gradient Dots -->
+        <div class="flex flex-wrap items-center gap-3">
+          <div class="inline-flex items-center gap-1 rounded-full border border-black/[0.08] bg-[#f4f5f8] p-1 dark:border-white/[0.08] dark:bg-white/[0.04]">
+            {
+              materials.map((mat, idx) => (
+                <button
+                  type="button"
+                  data-material-class={mat.frameClass}
+                  class:list={[
+                    'gallery-mat-btn font-mono-tech cursor-pointer rounded-full px-2.5 py-0.5 text-[10.5px] font-medium transition-all focus:outline-none',
+                    idx === 0
+                      ? 'bg-white text-zinc-950 shadow-2xs dark:bg-white/15 dark:text-white'
+                      : 'text-zinc-500 hover:text-zinc-900 dark:text-zinc-400 dark:hover:text-white',
+                  ]}
+                >
+                  {mat.label}
+                </button>
+              ))
+            }
+          </div>
+
+          <div class="hidden items-center gap-1 sm:flex" aria-label={isZh ? '10 款丝绸渐变色板' : '10 silk gradient swatches'}>
+            {
+              silkSwatches.map((color) => (
+                <span
+                  class="h-2.5 w-2.5 rounded-full ring-1 ring-black/10 dark:ring-white/15"
+                  style={`background-color: ${color};`}
+                />
+              ))
+            }
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<script>
+  document.addEventListener('astro:page-load', () => {
+    const stage = document.getElementById('product-gallery-stage');
+    if (!stage || stage.dataset.bound === '1') return;
+    stage.dataset.bound = '1';
+
+    type Shot = { id: string; badge: string; caption: string };
+    let shots: Shot[] = [];
+    try {
+      shots = JSON.parse(stage.getAttribute('data-shots') || '[]');
+    } catch {
+      shots = [];
+    }
+
+    const tabs = Array.from(document.querySelectorAll<HTMLButtonElement>('.gallery-tab-btn'));
+    const imgs = Array.from(stage.querySelectorAll<HTMLImageElement>('[data-gallery-img]'));
+    const badgeEl = document.getElementById('gallery-shot-badge');
+    const captionEl = document.getElementById('gallery-shot-caption');
+
+    tabs.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const id = btn.getAttribute('data-gallery-tab');
+        const picked = shots.find((s) => s.id === id);
+        if (!picked) return;
+
+        tabs.forEach((b) => {
+          const on = b === btn;
+          b.setAttribute('aria-selected', on ? 'true' : 'false');
+          b.className = `gallery-tab-btn cursor-pointer rounded-full px-4 py-1.5 text-xs font-semibold transition-all focus:outline-none ${
+            on
+              ? 'bg-zinc-950 text-white shadow-sm dark:bg-white dark:text-[#050507]'
+              : 'text-zinc-600 hover:text-zinc-950 dark:text-zinc-400 dark:hover:text-white'
+          }`;
+        });
+
+        imgs.forEach((img) => {
+          const on = img.getAttribute('data-gallery-img') === id;
+          img.classList.toggle('opacity-100', on);
+          img.classList.toggle('opacity-0', !on);
+          img.classList.toggle('pointer-events-none', !on);
+        });
+
+        if (badgeEl) badgeEl.textContent = picked.badge;
+        if (captionEl) captionEl.textContent = picked.caption;
+      });
+    });
+
+    const matBtns = Array.from(stage.querySelectorAll<HTMLButtonElement>('.gallery-mat-btn'));
+    const ambientFrame = document.getElementById('gallery-ambient-frame');
+    const baseFrameCls =
+      'relative overflow-hidden rounded-[16px] border border-black/[0.08] bg-gradient-to-br p-2.5 transition-all duration-500 sm:p-4 dark:border-white/[0.09]';
+
+    matBtns.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const cls = btn.getAttribute('data-material-class') || '';
+        if (ambientFrame) ambientFrame.className = `${baseFrameCls} ${cls}`;
+        matBtns.forEach((b) => {
+          const on = b === btn;
+          b.className = `gallery-mat-btn font-mono-tech cursor-pointer rounded-full px-2.5 py-0.5 text-[10.5px] font-medium transition-all focus:outline-none ${
+            on
+              ? 'bg-white text-zinc-950 shadow-2xs dark:bg-white/15 dark:text-white'
+              : 'text-zinc-500 hover:text-zinc-900 dark:text-zinc-400 dark:hover:text-white'
+          }`;
+        });
+      });
+    });
+  });
+</script>

@@ -271,7 +271,6 @@ html.dark .btn-obsidian:hover {
     0 24px 56px -24px rgba(15, 23, 42, 0.11);
   overflow: hidden;
   transition:
-    transform 0.45s var(--ease-expo),
     box-shadow 0.45s var(--ease-expo),
     background 0.3s ease;
 }
@@ -419,6 +418,78 @@ html.dark .hairline-divider {
 
 .animate-radar {
   animation: radar-expand 2.8s var(--ease-expo) infinite;
+}
+
+/* Precision instrument recessed dot-grid background */
+.tech-dot-grid {
+  background-image: radial-gradient(rgba(9, 10, 13, 0.1) 1px, transparent 1px);
+  background-size: 14px 14px;
+}
+
+html.dark .tech-dot-grid {
+  background-image: radial-gradient(rgba(255, 255, 255, 0.085) 1px, transparent 1px);
+}
+
+/* Radiographic X-Ray scanline + micro-grid film texture (opaque dark film) */
+.xray-film-grid {
+  background-color: #11060a;
+  background-image:
+    repeating-linear-gradient(
+      0deg,
+      rgba(255, 69, 58, 0.045) 0px,
+      rgba(255, 69, 58, 0.045) 1px,
+      transparent 1px,
+      transparent 4px
+    ),
+    radial-gradient(rgba(255, 105, 97, 0.14) 1px, transparent 1px),
+    linear-gradient(135deg, #21090f 0%, #13060a 52%, #080508 100%);
+  background-size: 100% 4px, 16px 16px, 100% 100%;
+}
+
+@keyframes shield-shockwave {
+  0% {
+    transform: scale(0.92);
+    opacity: 0.85;
+  }
+  100% {
+    transform: scale(1.22);
+    opacity: 0;
+  }
+}
+
+@keyframes threat-shake {
+  0%, 100% { transform: translateX(0); }
+  20% { transform: translateX(-3px); }
+  45% { transform: translateX(3px); }
+  70% { transform: translateX(-2px); }
+  85% { transform: translateX(1.5px); }
+}
+
+@keyframes led-scan-pop {
+  0% { transform: scale(1); filter: brightness(1); }
+  45% { transform: scale(1.1); filter: brightness(1.18); }
+  100% { transform: scale(1); filter: brightness(1); }
+}
+
+.animate-shield-shockwave {
+  animation: shield-shockwave 0.65s var(--ease-expo) forwards;
+}
+
+.animate-threat-shake {
+  animation: threat-shake 0.36s ease-out;
+}
+
+.animate-led-scan {
+  animation: led-scan-pop 0.38s var(--ease-expo);
+}
+
+@keyframes tts-bar-bounce {
+  0%, 100% { transform: scaleY(0.32); }
+  50% { transform: scaleY(1); }
+}
+
+.tts-playing .tts-bar {
+  animation: tts-bar-bounce 0.72s ease-in-out infinite;
 }
 
 /* Custom minimal scrollbar */

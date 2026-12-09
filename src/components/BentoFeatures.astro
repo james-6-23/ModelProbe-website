@@ -10,14 +10,153 @@ const t = UI_COPY[locale].bento;
 const isZh = locale === 'zh';
 
 const keyCells = [
-  'active', 'active', 'active', 'active', 'quota', 'active', 'active', 'invalid',
-  'active', 'active', 'active', 'rate', 'active', 'active', 'quota', 'active',
-  'active', 'active', 'invalid', 'active', 'active', 'quota', 'active', 'active',
+  { state: 'active', suffix: '9a1f', ms: 138, balance: '$28.40' },
+  { state: 'active', suffix: '4e2c', ms: 162, balance: '$19.50' },
+  { state: 'active', suffix: 'b80d', ms: 149, balance: '$34.20' },
+  { state: 'active', suffix: '1f7a', ms: 194, balance: '$15.80' },
+  { state: 'quota', suffix: '3c8e', ms: 210, balance: '$0.00' },
+  { state: 'active', suffix: '7d5b', ms: 129, balance: '$42.10' },
+  { state: 'active', suffix: 'a29e', ms: 175, balance: '$21.60' },
+  { state: 'invalid', suffix: '7f2b', ms: 88, balance: '401' },
+  { state: 'active', suffix: 'c41a', ms: 151, balance: '$18.90' },
+  { state: 'active', suffix: '6e93', ms: 168, balance: '$26.50' },
+  { state: 'active', suffix: '8b04', ms: 143, balance: '$31.00' },
+  { state: 'rate', suffix: '5d0a', ms: 312, balance: '429' },
+  { state: 'active', suffix: '2a6f', ms: 187, balance: '$14.20' },
+  { state: 'active', suffix: 'f91c', ms: 155, balance: '$22.80' },
+  { state: 'quota', suffix: '0e4d', ms: 224, balance: '$0.00' },
+  { state: 'active', suffix: 'd38b', ms: 171, balance: '$16.40' },
+  { state: 'active', suffix: 'e52a', ms: 134, balance: '$29.70' },
+  { state: 'active', suffix: '91cf', ms: 164, balance: '$19.80' },
+  { state: 'invalid', suffix: '4b7e', ms: 92, balance: '401' },
+  { state: 'active', suffix: '7a3d', ms: 147, balance: '$24.60' },
+  { state: 'active', suffix: 'c08e', ms: 182, balance: '$17.50' },
+  { state: 'quota', suffix: '2f5a', ms: 205, balance: '$0.00' },
+  { state: 'active', suffix: 'b64c', ms: 141, balance: '$25.30' },
+  { state: 'active', suffix: '8e19', ms: 159, balance: '$20.20' },
 ] as const;
+
+const xrayCases = [
+  {
+    id: 'opus-haiku',
+    tab: 'Opus 5.5 → Haiku',
+    claimedPrice: '$15.00 / 1M tok',
+    claimedModel: 'claude-opus-5-5',
+    claimedDesc: isZh
+      ? '标称：Anthropic 旗舰级深度推理模型 · 200K 上下文 · 原厂直连渠道'
+      : 'Advertised: Frontier reasoning flagship · 200K context · Official direct channel',
+    claimedCaps: ['Vision', 'Tools', 'Thinking'],
+    truthMarkup: '20× Price Markup',
+    truthModel: 'claude-haiku-5-5',
+    truthDesc: isZh
+      ? '实测回复：“我是 Claude Haiku 5.5。” — 响应头与模型指纹均证实已被偷换为廉价轻量模型。'
+      : 'Identity reply: "I am Claude Haiku 5.5." — Wire metadata & probe reply confirm silent downgrade.',
+    truthCaps: [
+      { label: 'Vision', ok: true },
+      { label: 'Tools', ok: true },
+      { label: 'Thinking', ok: false },
+    ],
+  },
+  {
+    id: 'astra-sol',
+    tab: 'Astra → Sol',
+    claimedPrice: '$12.00 / 1M tok',
+    claimedModel: 'gpt-6.2-astra',
+    claimedDesc: isZh
+      ? '标称：OpenAI 高阶推理旗舰 · 原生函数调用 · 完整多模态视觉支持'
+      : 'Advertised: OpenAI frontier reasoning model · Native function calling · Full vision',
+    claimedCaps: ['Vision', 'Tools', 'Reasoning'],
+    truthMarkup: '15× Price Markup',
+    truthModel: 'gpt-6.2-sol',
+    truthDesc: isZh
+      ? 'returnedModel 暴露真实路由为 gpt-6.2-sol，多步逻辑推理微探针直接穿帮。'
+      : 'Wire returnedModel exposes gpt-6.2-sol; multi-step reasoning micro-probe fails verification.',
+    truthCaps: [
+      { label: 'Vision', ok: true },
+      { label: 'Tools', ok: true },
+      { label: 'Reasoning', ok: false },
+    ],
+  },
+  {
+    id: 'v4pro-flash',
+    tab: 'V4 Pro → Flash',
+    claimedPrice: '$2.40 / 1M tok',
+    claimedModel: 'deepseek-v4-pro',
+    claimedDesc: isZh
+      ? '标称：满血 DeepSeek-V4 Pro 旗舰推理 · 原生思维链输出 · 结构化 JSON 模式'
+      : 'Advertised: Full DeepSeek-V4 Pro reasoning flagship · Native CoT · Structured JSON mode',
+    claimedCaps: ['JSON', 'Tools', 'CoT <think>'],
+    truthMarkup: '10× Price Markup',
+    truthModel: 'deepseek-v4-flash',
+    truthDesc: isZh
+      ? '实测无 <think> 思维链输出，响应延迟与模型指纹完全命中轻量级 V4 Flash 节点。'
+      : 'Zero <think> reasoning emitted; latency & fingerprint match lightweight V4 Flash backend.',
+    truthCaps: [
+      { label: 'JSON', ok: true },
+      { label: 'Tools', ok: true },
+      { label: 'CoT <think>', ok: false },
+    ],
+  },
+] as const;
+
+const initialXray = xrayCases[0];
+
+const wireClientPresets = [
+  {
+    id: 'none',
+    label: isZh ? '无伪装' : 'None',
+    ua: 'ModelProbe/0.1.4 (Rust; reqwest)',
+    protocol: 'openai-chat',
+    status: '403 clientRestricted',
+    blocked: true,
+    latency: '94ms',
+    note: isZh
+      ? '命中中转站 CLI 白名单软拦截：仅放行指定客户端请求头'
+      : 'Hit relay CLI-whitelist soft-block: restricted to approved client UAs',
+  },
+  {
+    id: 'claude-code',
+    label: 'Claude Code',
+    ua: 'claude-cli/2.1.4 (external, cli)',
+    protocol: 'anthropic-messages',
+    status: '200 OK · PASSED',
+    blocked: false,
+    latency: '184ms',
+    note: isZh
+      ? '自动联动提示切换 Anthropic Messages 协议，白名单放行通过'
+      : 'Protocol nudged to Anthropic Messages; whitelist check passed',
+  },
+  {
+    id: 'codex',
+    label: 'Codex',
+    ua: 'codex_cli_rs/0.28 (macOS; arm64)',
+    protocol: 'openai-responses',
+    status: '200 OK · PASSED',
+    blocked: false,
+    latency: '162ms',
+    note: isZh
+      ? '自动联动提示切换 OpenAI Responses 协议，原生流式验真通过'
+      : 'Protocol nudged to OpenAI Responses; streaming probe verified',
+  },
+  {
+    id: 'oh-my-pi',
+    label: 'Oh My Pi',
+    ua: 'oh-my-pi/1.9 (pi-agent; rust)',
+    protocol: 'openai-chat',
+    status: '200 OK · PASSED',
+    blocked: false,
+    latency: '148ms',
+    note: isZh
+      ? '伪装 π 客户端身份通过白名单检查，完整返回真实模型指纹'
+      : 'Spoofed π client identity accepted; full wire model verified',
+  },
+] as const;
+
+const ttsBars = [34, 62, 88, 48, 95, 72, 42, 84, 98, 56, 76, 92, 44, 68, 86, 52, 74, 38];
 ---
 
-<section id="engineering" class="relative scroll-mt-24 py-28 sm:py-36">
-  <div class="hairline-divider mx-auto mb-28 max-w-6xl"></div>
+<section id="engineering" class="relative scroll-mt-24 pt-0 pb-16 sm:pb-20">
+  <div class="hairline-divider mx-auto mb-16 max-w-6xl sm:mb-20"></div>
 
   <div class="mx-auto max-w-6xl px-5 sm:px-8" data-reveal-group>
     <!-- Section Header -->
@@ -49,13 +188,36 @@ const keyCells = [
           <p class="mt-3 text-sm leading-relaxed text-zinc-600 dark:text-zinc-400">
             {
               isZh
-                ? '在右侧卡片上左右移动鼠标或手指：左侧是上游中转站向你宣称的旗舰配置，透镜扫过之处，ModelProbe 通过 wire returnedModel、身份指纹与推理探针直接还原真实底牌。'
-                : 'Move your cursor across the card on the right. On the surface sits what the relay bills you for; behind the optical lens, ModelProbe reveals the true wire model, identity reply, and failed reasoning probe.'
+                ? '在右侧卡片上左右滑动鼠标或手指：表层（右侧）是上游中转站向你宣称的旗舰配置，暗色透视镜（左侧）扫过之处，ModelProbe 通过 wire returnedModel、身份指纹与推理探针直接还原真实底牌。'
+                : 'Slide across the card on the right: the light surface shows what the relay bills you for, while the dark optical X-ray lens on the left reveals the true wire model, identity reply, and failed reasoning probe.'
             }
           </p>
-          <div class="font-mono-tech mt-6 inline-flex items-center gap-2 text-[11px] text-zinc-500">
+
+          <!-- Interactive Real-World Counterfeit Case Switcher -->
+          <div class="mt-5 flex flex-wrap gap-1.5" role="tablist" aria-label={isZh ? '造假案例切换' : 'Counterfeit cases'}>
+            {
+              xrayCases.map((c, idx) => (
+                <button
+                  type="button"
+                  role="tab"
+                  aria-selected={idx === 0 ? 'true' : 'false'}
+                  data-xray-case={c.id}
+                  class:list={[
+                    'xray-case-tab font-mono-tech cursor-pointer rounded-full border px-3 py-1 text-[11px] font-medium transition-all active:scale-95 focus:outline-none focus-visible:ring-2 focus-visible:ring-zinc-400/50',
+                    idx === 0
+                      ? 'border-zinc-900 bg-zinc-950 text-white dark:border-white dark:bg-white dark:text-[#050507]'
+                      : 'border-black/12 bg-black/[0.03] text-zinc-600 hover:border-black/25 hover:text-zinc-950 dark:border-white/12 dark:bg-white/[0.04] dark:text-zinc-400 dark:hover:border-white/25 dark:hover:text-white',
+                  ]}
+                >
+                  {c.tab}
+                </button>
+              ))
+            }
+          </div>
+
+          <div class="font-mono-tech mt-5 inline-flex items-center gap-2 text-[11px] text-zinc-500">
             <span class="h-1.5 w-1.5 rounded-full bg-[#e11d48] dark:bg-[#ff453a]"></span>
-            <span>{isZh ? '支持鼠标悬停或触控拖拽实时透视' : 'Hover or drag horizontally to inspect'}</span>
+            <span>{isZh ? '支持鼠标悬停、触控拖拽或切换上方案例自动扫屏' : 'Hover, drag on touch, or switch cases to sweep'}</span>
           </div>
         </div>
 
@@ -63,79 +225,130 @@ const keyCells = [
         <div class="lg:col-span-7">
           <div
             id="xray-lens-stage"
-            class="relative h-[270px] cursor-ew-resize select-none overflow-hidden rounded-2xl border border-black/[0.1] bg-[#f6f7fa] dark:border-white/[0.1] dark:bg-[#08090d]"
+            data-cases={JSON.stringify(xrayCases)}
+            style="touch-action: pan-y;"
+            class="relative h-[304px] cursor-ew-resize select-none overflow-hidden rounded-2xl border border-black/[0.1] bg-[#f4f6fa] shadow-[inset_0_1px_2px_rgba(15,23,42,0.05)] dark:border-white/[0.1] dark:bg-[#08090d] dark:shadow-none"
           >
-            <!-- BASE LAYER (Surface Claimed by Relay) -->
-            <div class="absolute inset-0 flex flex-col justify-between p-6 sm:p-7">
-              <div class="flex items-center justify-between">
-                <span class="font-mono-tech text-[11px] text-zinc-500 uppercase">
-                  {isZh ? '中转站宣称 · CLAIMED' : 'RELAY CLAIMED'}
+            <!-- BASE LAYER (Surface Claimed by Relay - Right Side) -->
+            <div class="tech-dot-grid absolute inset-0 flex flex-col justify-between px-5 pt-9 pb-11 sm:px-7 sm:pt-10 sm:pb-11">
+              <div class="flex items-center justify-between gap-2">
+                <span class="font-mono-tech inline-flex items-center gap-1.5 rounded-md border border-black/[0.08] bg-white/85 px-2.5 py-1 text-[10.5px] font-medium text-zinc-600 uppercase dark:border-white/[0.09] dark:bg-white/[0.05] dark:text-zinc-300">
+                  <span class="h-1.5 w-1.5 rounded-full bg-zinc-400"></span>
+                  <span>{isZh ? '中转站宣称 · CLAIMED' : 'RELAY CLAIMED'}</span>
                 </span>
-                <span class="font-mono-tech text-xs text-zinc-600 dark:text-zinc-400">$15.00 / 1M tok</span>
+                <span
+                  id="xray-claimed-price"
+                  class="font-mono-tech rounded-md border border-black/[0.07] bg-white/85 px-2.5 py-1 text-[11px] font-medium text-zinc-700 dark:border-white/[0.08] dark:bg-white/[0.05] dark:text-zinc-300"
+                >
+                  {initialXray.claimedPrice}
+                </span>
               </div>
 
               <div>
-                <div class="font-mono-tech text-2xl font-bold tracking-tight text-zinc-950 sm:text-3xl dark:text-white">
-                  claude-opus-5-5
+                <div
+                  id="xray-claimed-model"
+                  class="font-mono-tech text-2xl font-bold tracking-tight text-zinc-950 sm:text-[30px] sm:leading-tight dark:text-white"
+                >
+                  {initialXray.claimedModel}
                 </div>
-                <p class="mt-2 text-xs text-zinc-600 dark:text-zinc-400">
-                  {
-                    isZh
-                      ? '标称：Anthropic 旗舰级深度推理模型 · 200K 上下文 · 原厂直连渠道'
-                      : 'Advertised: Frontier reasoning flagship · 200K context · Official direct channel'
-                  }
+                <p
+                  id="xray-claimed-desc"
+                  class="mt-2 line-clamp-2 text-xs leading-relaxed text-zinc-600 dark:text-zinc-400"
+                >
+                  {initialXray.claimedDesc}
                 </p>
               </div>
 
-              <div class="font-mono-tech flex flex-wrap gap-4 border-t border-black/[0.08] pt-4 text-[11px] text-zinc-500 dark:border-white/[0.07] dark:text-zinc-400">
-                <span>Vision · Claimed</span>
-                <span>Tools · Claimed</span>
-                <span>Extended Thinking · Claimed</span>
+              <div
+                id="xray-claimed-caps"
+                class="font-mono-tech grid grid-cols-3 gap-2 border-t border-black/[0.07] pt-3.5 text-[10.5px] dark:border-white/[0.07]"
+              >
+                {
+                  initialXray.claimedCaps.map((cap) => (
+                    <span class="flex items-center justify-between truncate rounded-lg border border-black/[0.07] bg-white/85 px-2.5 py-1.5 text-zinc-500 dark:border-white/[0.08] dark:bg-white/[0.04] dark:text-zinc-400">
+                      <span class="truncate">{cap}</span>
+                      <span class="ml-1 shrink-0 text-[9.5px] opacity-65">Claimed</span>
+                    </span>
+                  ))
+                }
               </div>
             </div>
 
-            <!-- REVEALED X-RAY LAYER (Radiographic Film stays deep high-contrast in both themes!) -->
+            <!-- REVEALED X-RAY LAYER (Radiographic Film - Left Side) -->
             <div
               id="xray-truth-layer"
-              class="absolute inset-0 flex flex-col justify-between bg-gradient-to-br from-[#1b090d] via-[#12070a] to-[#080608] p-6 sm:p-7"
+              class="xray-film-grid absolute inset-0 flex flex-col justify-between px-5 pt-9 pb-11 sm:px-7 sm:pt-10 sm:pb-11"
               style="clip-path: inset(0 46% 0 0);"
             >
-              <div class="flex items-center justify-between">
-                <span class="font-mono-tech text-[11px] font-semibold text-[#ff453a] uppercase">
-                  {isZh ? 'MODELPROBE 实测真相 · WIRE TRUTH' : 'MODELPROBE WIRE TRUTH'}
+              <div class="flex items-center justify-between gap-2">
+                <span class="font-mono-tech inline-flex items-center gap-1.5 rounded-md border border-[#ff453a]/35 bg-[#ff453a]/15 px-2.5 py-1 text-[10.5px] font-semibold text-[#ff6961] uppercase">
+                  <span class="h-1.5 w-1.5 rounded-full bg-[#ff453a] shadow-[0_0_8px_rgba(255,69,58,0.9)]"></span>
+                  <span>{isZh ? '实测真相 · WIRE TRUTH' : 'WIRE TRUTH'}</span>
                 </span>
-                <span class="font-mono-tech text-xs text-[#ff453a]">20× Price Markup</span>
+                <span
+                  id="xray-truth-markup"
+                  class="font-mono-tech rounded-md border border-[#ff453a]/35 bg-[#ff453a]/15 px-2.5 py-1 text-[11px] font-semibold text-[#ff6961]"
+                >
+                  {initialXray.truthMarkup}
+                </span>
               </div>
 
               <div>
-                <div class="font-mono-tech text-2xl font-bold tracking-tight text-[#ff453a] sm:text-3xl">
-                  claude-haiku-5-5
+                <div
+                  id="xray-truth-model"
+                  class="font-mono-tech text-2xl font-bold tracking-tight text-[#ff453a] drop-shadow-[0_0_18px_rgba(255,69,58,0.28)] sm:text-[30px] sm:leading-tight"
+                >
+                  {initialXray.truthModel}
                 </div>
-                <p class="mt-2 text-xs text-rose-200/85">
-                  {
-                    isZh
-                      ? '实测回复：“我是 Claude Haiku 5.5。” — 响应头与模型指纹均证实已被偷换为廉价轻量模型。'
-                      : 'Identity reply: "I am Claude Haiku 5.5." — Wire metadata & probe reply confirm silent downgrade.'
-                  }
+                <p
+                  id="xray-truth-desc"
+                  class="mt-2 line-clamp-2 text-xs leading-relaxed text-rose-200/85"
+                >
+                  {initialXray.truthDesc}
                 </p>
               </div>
 
-              <div class="font-mono-tech flex flex-wrap gap-4 border-t border-[#ff453a]/20 pt-4 text-[11px]">
-                <span class="text-zinc-300">Vision ✓</span>
-                <span class="text-zinc-300">Tools ✓</span>
-                <span class="text-[#ff453a] line-through">Extended Thinking ✗</span>
+              <div
+                id="xray-truth-caps"
+                class="font-mono-tech grid grid-cols-3 gap-2 border-t border-[#ff453a]/20 pt-3.5 text-[10.5px]"
+              >
+                {
+                  initialXray.truthCaps.map((cap) => (
+                    <span
+                      class:list={[
+                        'flex items-center justify-between truncate rounded-lg border px-2.5 py-1.5',
+                        cap.ok
+                          ? 'border-emerald-400/25 bg-emerald-400/10 text-emerald-300'
+                          : 'border-[#ff453a]/40 bg-[#ff453a]/15 text-[#ff6961]',
+                      ]}
+                    >
+                      <span class:list={['truncate', !cap.ok && 'line-through']}>{cap.label}</span>
+                      <span class="ml-1 shrink-0 font-bold">{cap.ok ? '✓' : '✗'}</span>
+                    </span>
+                  ))
+                }
               </div>
             </div>
 
-            <!-- Vertical Optical Hairline Handle -->
+            <!-- Optical Laser Scanline Handle (Non-Obstructing Top Readout + Bottom Grip Pill) -->
             <div
               id="xray-lens-handle"
               aria-hidden="true"
-              class="pointer-events-none absolute inset-y-0 z-20 w-[1.5px] bg-zinc-900 shadow-[0_0_16px_rgba(0,0,0,0.35)] dark:bg-white dark:shadow-[0_0_20px_rgba(255,255,255,0.9)]"
+              class="pointer-events-none absolute inset-y-0 z-20 w-[2px] bg-gradient-to-b from-[#ff453a] via-white to-[#ff453a] shadow-[0_0_20px_rgba(255,69,58,0.65)]"
               style="left: 54%;"
             >
-              <div class="absolute top-1/2 left-1/2 flex h-9 w-9 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full border border-black/15 bg-white text-[10px] font-semibold text-zinc-950 shadow-xl dark:border-white/30 dark:bg-[#0a0b0e]/90 dark:text-white">
-                ↔
+              <!-- Soft Radiographic Beam Halo -->
+              <div class="absolute inset-y-0 -left-6 w-6 bg-gradient-to-r from-transparent to-[#ff453a]/20"></div>
+              <div class="absolute inset-y-0 left-[2px] w-4 bg-gradient-to-r from-[#ff453a]/10 to-transparent"></div>
+
+              <!-- Top Live Coordinate Readout -->
+              <div class="font-mono-tech absolute top-2 left-1/2 -translate-x-1/2 whitespace-nowrap rounded-full border border-[#ff453a]/40 bg-[#12070a]/92 px-2 py-0.5 text-[9px] font-semibold tracking-wider text-[#ff6961] shadow-md backdrop-blur-sm">
+                X-RAY <span id="xray-lens-pct">54%</span>
+              </div>
+
+              <!-- Bottom Non-Obstructing Drag Pill -->
+              <div class="font-mono-tech absolute bottom-2 left-1/2 flex h-6 -translate-x-1/2 items-center gap-1 whitespace-nowrap rounded-full border border-black/15 bg-white/95 px-2.5 text-[10px] font-semibold text-zinc-900 shadow-lg backdrop-blur-md dark:border-white/25 dark:bg-[#0d0f15]/95 dark:text-white">
+                <span>↔</span>
               </div>
             </div>
           </div>
@@ -145,14 +358,24 @@ const keyCells = [
 
     <!-- ROW 2 (2-COLUMN PRECISION SPLIT): Zero-Trust Rust Vault + Interactive 24-Key Hardware Matrix -->
     <div class="mt-6 grid gap-6 lg:grid-cols-12">
-      <!-- Left: Zero-Trust Rust IPC & 302 Shield -->
+      <!-- Left: Zero-Trust Rust IPC & Interactive 302 Shield -->
       <article
         data-reveal-item
         class="instrument-panel flex flex-col justify-between border border-black/[0.08] p-6 sm:p-8 lg:col-span-6 dark:border-white/[0.09]"
       >
         <div>
-          <div class="font-mono-tech text-[11px] tracking-[0.18em] text-zinc-500 uppercase">
-            02 · ZERO-TRUST RUST ENGINE
+          <div class="flex items-center justify-between gap-2">
+            <span class="font-mono-tech text-[11px] tracking-[0.18em] text-zinc-500 uppercase">
+              02 · ZERO-TRUST RUST ENGINE
+            </span>
+            <button
+              type="button"
+              id="rust-302-sim-btn"
+              class="font-mono-tech inline-flex cursor-pointer items-center gap-1.5 rounded-full border border-rose-500/25 bg-rose-500/[0.07] px-3 py-1 text-[11px] font-medium text-rose-700 transition-all hover:bg-rose-600 hover:text-white active:scale-95 dark:border-[#ff453a]/30 dark:bg-[#ff453a]/10 dark:text-[#ff6961] dark:hover:bg-[#ff453a] dark:hover:text-white"
+            >
+              <span class="h-1.5 w-1.5 rounded-full bg-current"></span>
+              <span>{isZh ? '模拟 302 偷 Key' : 'Simulate 302'}</span>
+            </button>
           </div>
           <h3 class="mt-3 text-xl font-bold tracking-tight text-zinc-950 sm:text-2xl dark:text-white">
             {isZh ? '明文密钥绝不入前端，硬拦截 302 偷 Key' : 'Plaintext Keys Never Cross IPC; 302 Redirects Blocked'}
@@ -166,38 +389,141 @@ const keyCells = [
           </p>
         </div>
 
-        <!-- Dual-Theme Architectural Photon Circuit SVG -->
-        <div class="mt-8 rounded-2xl border border-black/[0.07] bg-[#f4f5f8] p-5 dark:border-white/[0.07] dark:bg-black/50">
-          <svg viewBox="0 0 460 120" class="w-full" fill="none" aria-hidden="true">
-            <path d="M 105 38 H 185" stroke="var(--svg-wire)" stroke-width="1.5" />
-            <path d="M 105 38 H 185" stroke="var(--svg-photon)" stroke-width="1.5" class="animate-photon" />
+        <!-- Interactive Precision Rust Vault & 302 Firewall Stage -->
+        <div
+          id="rust-vault-stage"
+          class="tech-dot-grid relative mt-7 flex flex-col justify-between overflow-hidden rounded-2xl border border-black/[0.08] bg-[#f3f5f9]/90 p-4 shadow-[inset_0_1px_2px_rgba(15,23,42,0.04)] sm:p-5 dark:border-white/[0.08] dark:bg-[#07080c]/90 dark:shadow-none"
+        >
+          <!-- Top Micro Telemetry Strip -->
+          <div class="font-mono-tech mb-4 flex items-center justify-between gap-2 text-[10px]">
+            <span class="inline-flex items-center gap-1.5 text-zinc-500 dark:text-zinc-400">
+              <span class="h-1.5 w-1.5 rounded-full bg-emerald-500 shadow-[0_0_6px_rgba(16,185,129,0.8)]"></span>
+              <span>IPC: TAGGED_UNION</span>
+            </span>
+            <span
+              id="rust-shield-counter"
+              class="rounded-md border border-black/[0.07] bg-white/80 px-2 py-0.5 text-zinc-600 transition-colors dark:border-white/[0.08] dark:bg-white/[0.04] dark:text-zinc-300"
+            >
+              {isZh ? '302 拦截 · 0 泄露' : '302 Shield · 0 Leaks'}
+            </span>
+          </div>
 
-            <path d="M 285 38 H 360" stroke="var(--svg-ok-border)" stroke-width="1.5" />
-            <path d="M 285 38 H 360" stroke="var(--svg-ok-text)" stroke-width="1.5" class="animate-photon" />
+          <!-- 3-Column Interactive Architecture Diagram -->
+          <div class="relative grid grid-cols-[1fr_auto_1.22fr_auto_1.08fr] items-center gap-1.5 sm:gap-2">
+            <!-- Node 1: WebView (Zero Plaintext) -->
+            <div class="relative z-10 rounded-xl border border-black/[0.09] bg-white/95 p-2.5 shadow-[0_6px_18px_-10px_rgba(15,23,42,0.18)] dark:border-white/[0.1] dark:bg-[#11131a]">
+              <div class="flex items-center gap-1.5">
+                <span class="flex h-4 w-4 shrink-0 items-center justify-center rounded-md bg-zinc-100 text-zinc-600 dark:bg-white/[0.08] dark:text-zinc-300">
+                  <svg class="h-2.5 w-2.5" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6">
+                    <rect x="2" y="3" width="12" height="10" rx="2" />
+                    <path d="M2 6.5h12" />
+                  </svg>
+                </span>
+                <span class="font-mono-tech truncate text-[11px] font-semibold text-zinc-900 dark:text-white">WebView</span>
+              </div>
+              <div class="font-mono-tech mt-2 rounded-md border border-black/[0.06] bg-zinc-50 px-1.5 py-1 text-[9.5px] text-zinc-500 dark:border-white/[0.07] dark:bg-black/40 dark:text-zinc-400">
+                KeyRef(#04)
+              </div>
+              <div class="font-mono-tech mt-1.5 text-[9px] text-zinc-400 dark:text-zinc-500">
+                0B plaintext
+              </div>
+            </div>
 
-            <path d="M 285 88 H 355" stroke="var(--svg-err-border)" stroke-width="1.5" stroke-dasharray="4 4" />
+            <!-- Connector 1: WebView -> Rust Core -->
+            <div class="relative flex w-5 items-center justify-center sm:w-8" aria-hidden="true">
+              <svg viewBox="0 0 40 16" class="w-full overflow-visible" fill="none">
+                <path d="M0 8 H40" stroke="var(--svg-wire)" stroke-width="1.5" />
+                <path d="M0 8 H40" stroke="var(--svg-photon)" stroke-width="1.75" stroke-linecap="round" class="animate-photon" />
+                <path d="M35 5 L40 8 L35 11" stroke="var(--svg-wire)" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" />
+              </svg>
+            </div>
 
-            <!-- Node 1: WebView -->
-            <rect x="8" y="16" width="96" height="44" rx="10" fill="var(--svg-node-bg)" stroke="var(--svg-node-border)" />
-            <text x="56" y="36" text-anchor="middle" fill="var(--svg-text-main)" font-size="11" font-family="JetBrains Mono, monospace">WebView</text>
-            <text x="56" y="50" text-anchor="middle" fill="var(--svg-text-sub)" font-size="9" font-family="JetBrains Mono, monospace">ref only</text>
+            <!-- Node 2: Rust Core Vault (Machined Elevated Centerpiece) -->
+            <div
+              id="rust-core-vault"
+              class="relative z-10 rounded-xl border border-zinc-900/20 bg-gradient-to-b from-white to-[#f4f6fa] p-3 shadow-[0_12px_28px_-12px_rgba(15,23,42,0.22),inset_0_1px_0_rgba(255,255,255,0.9)] transition-all duration-300 dark:border-white/20 dark:from-[#171a24] dark:to-[#0d0f15] dark:shadow-[0_14px_30px_-12px_rgba(0,0,0,0.8),inset_0_1px_0_rgba(255,255,255,0.1)]"
+            >
+              <!-- Animated Shield Shockwave Ring (triggered on 302 simulation) -->
+              <span
+                id="rust-shield-ring"
+                aria-hidden="true"
+                class="pointer-events-none absolute -inset-1 rounded-2xl border-2 border-rose-500/70 opacity-0 dark:border-[#ff453a]/80"
+              ></span>
 
-            <!-- Node 2: Rust Vault -->
-            <rect x="186" y="12" width="100" height="96" rx="12" fill="var(--svg-core-bg)" stroke="var(--svg-core-border)" />
-            <text x="236" y="42" text-anchor="middle" fill="var(--svg-text-main)" font-size="11" font-weight="600" font-family="JetBrains Mono, monospace">Rust Core</text>
-            <text x="236" y="60" text-anchor="middle" fill="var(--svg-text-sub)" font-size="9.5" font-family="JetBrains Mono, monospace">sk-••••b4c5</text>
-            <text x="236" y="88" text-anchor="middle" fill="var(--svg-text-sub)" font-size="9" font-family="JetBrains Mono, monospace">chmod 0600</text>
+              <div class="flex items-center justify-between gap-1">
+                <span class="font-mono-tech text-[11px] font-bold text-zinc-950 dark:text-white">Rust Core</span>
+                <span class="flex h-4 w-4 items-center justify-center rounded-full bg-zinc-900 text-white dark:bg-white dark:text-zinc-950">
+                  <svg class="h-2.5 w-2.5" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8">
+                    <rect x="3.5" y="7" width="9" height="6.5" rx="1.5" />
+                    <path d="M5.5 7V5a2.5 2.5 0 0 1 5 0v2" />
+                  </svg>
+                </span>
+              </div>
 
-            <!-- Node 3: Verified Target -->
-            <rect x="360" y="16" width="92" height="44" rx="10" fill="var(--svg-ok-bg)" stroke="var(--svg-ok-border)" />
-            <text x="406" y="36" text-anchor="middle" fill="var(--svg-ok-text)" font-size="10.5" font-family="JetBrains Mono, monospace">Target API</text>
-            <text x="406" y="50" text-anchor="middle" fill="var(--svg-ok-text)" font-size="9" font-family="JetBrains Mono, monospace">TLS 1.3 ✓</text>
+              <div class="font-mono-tech mt-2 flex items-center justify-between rounded-md border border-black/[0.08] bg-zinc-950/[0.04] px-2 py-1 text-[10px] font-medium text-zinc-800 dark:border-white/[0.09] dark:bg-black/50 dark:text-zinc-200">
+                <span>sk-••••b4c5</span>
+                <span class="h-1.5 w-1.5 rounded-full bg-emerald-500"></span>
+              </div>
 
-            <!-- Node 4: Blocked 302 -->
-            <rect x="360" y="68" width="92" height="40" rx="10" fill="var(--svg-err-bg)" stroke="var(--svg-err-border)" />
-            <text x="406" y="86" text-anchor="middle" fill="var(--svg-err-text)" font-size="10" font-weight="600" font-family="JetBrains Mono, monospace">302 Evil</text>
-            <text x="406" y="99" text-anchor="middle" fill="var(--svg-err-text)" font-size="8.5" font-family="JetBrains Mono, monospace">BLOCKED ✗</text>
-          </svg>
+              <div class="font-mono-tech mt-2 flex items-center justify-between text-[9px] text-zinc-500 dark:text-zinc-400">
+                <span>chmod 0600</span>
+                <span class="rounded bg-black/[0.05] px-1 py-0.5 text-[8.5px] font-medium text-zinc-700 dark:bg-white/[0.08] dark:text-zinc-300">no-302</span>
+              </div>
+            </div>
+
+            <!-- Connector 2: Dual Split (Allow Green Top / Firewall Red Bottom) -->
+            <div class="relative flex h-[108px] w-5 items-center justify-center sm:w-8" aria-hidden="true">
+              <svg viewBox="0 0 40 108" class="h-full w-full overflow-visible" fill="none">
+                <!-- Allowed TLS 1.3 route -->
+                <path d="M0 44 C14 44, 14 26, 40 26" stroke="var(--svg-ok-border)" stroke-width="1.5" />
+                <path d="M0 44 C14 44, 14 26, 40 26" stroke="var(--svg-ok-text)" stroke-width="1.75" stroke-linecap="round" class="animate-photon" />
+                <!-- Blocked 302 route with firewall bar -->
+                <path d="M0 64 C14 64, 14 82, 40 82" stroke="var(--svg-err-border)" stroke-width="1.5" stroke-dasharray="3 3" />
+                <line x1="20" y1="68" x2="20" y2="86" stroke="var(--svg-err-text)" stroke-width="2" stroke-linecap="round" />
+              </svg>
+            </div>
+
+            <!-- Node 3 & 4: Verified Target + Blocked 302 Evil -->
+            <div class="relative z-10 flex flex-col gap-2">
+              <div class="rounded-xl border border-emerald-500/30 bg-emerald-500/[0.09] px-2.5 py-2 dark:border-emerald-400/25 dark:bg-emerald-400/[0.09]">
+                <div class="flex items-center justify-between gap-1">
+                  <span class="font-mono-tech truncate text-[10.5px] font-semibold text-emerald-800 dark:text-emerald-300">Target API</span>
+                  <span class="font-mono-tech text-[9.5px] font-bold text-emerald-600 dark:text-emerald-400">✓</span>
+                </div>
+                <div class="font-mono-tech mt-0.5 text-[9px] text-emerald-700/85 dark:text-emerald-300/80">
+                  TLS 1.3 · 200
+                </div>
+              </div>
+
+              <button
+                type="button"
+                id="rust-302-evil-node"
+                title={isZh ? '点击模拟 302 跨主机劫持' : 'Click to simulate 302 redirect attack'}
+                class="cursor-pointer rounded-xl border border-rose-500/30 bg-rose-500/[0.09] px-2.5 py-2 text-left transition-all hover:border-rose-500/55 hover:bg-rose-500/[0.14] active:scale-[0.98] dark:border-[#ff453a]/35 dark:bg-[#ff453a]/[0.1] dark:hover:border-[#ff453a]/60"
+              >
+                <div class="flex items-center justify-between gap-1">
+                  <span class="font-mono-tech truncate text-[10.5px] font-semibold text-rose-700 dark:text-[#ff6961]">302 Evil</span>
+                  <span class="font-mono-tech text-[9.5px] font-bold text-rose-600 dark:text-[#ff453a]">✕</span>
+                </div>
+                <div class="font-mono-tech mt-0.5 text-[9px] font-medium text-rose-700/85 dark:text-[#ff6961]/85">
+                  DROPPED
+                </div>
+              </button>
+            </div>
+          </div>
+
+          <!-- Bottom Live Event Log Strip -->
+          <div
+            id="rust-vault-log"
+            class="font-mono-tech mt-4 flex items-center justify-between gap-2 rounded-lg border border-black/[0.06] bg-white/80 px-3 py-1.5 text-[10.5px] text-zinc-600 transition-colors dark:border-white/[0.07] dark:bg-white/[0.03] dark:text-zinc-400"
+          >
+            <span id="rust-vault-log-text" class="truncate">
+              {isZh ? 'tester_http · 严格禁止跨主机重定向，Bearer 零外泄' : 'tester_http · Cross-host redirects disabled; Bearer isolated'}
+            </span>
+            <span id="rust-vault-log-badge" class="shrink-0 font-semibold text-emerald-600 dark:text-emerald-400">
+              SAFE
+            </span>
+          </div>
         </div>
       </article>
 
@@ -211,15 +537,25 @@ const keyCells = [
             <span class="font-mono-tech text-[11px] tracking-[0.18em] text-zinc-500 uppercase">
               03 · BATCH KEY POOL MATRIX
             </span>
-            <button
-              type="button"
-              id="key-matrix-prune-btn"
-              data-prune-label={isZh ? '剔除失效 (6)' : 'Prune Invalid (6)'}
-              data-reset-label={isZh ? '重置 24 把密钥' : 'Reset 24 Keys'}
-              class="font-mono-tech cursor-pointer rounded-full border border-black/15 bg-black/[0.04] px-3 py-1 text-[11px] font-medium text-zinc-900 transition-all hover:bg-zinc-950 hover:text-white active:scale-95 dark:border-white/15 dark:bg-white/[0.06] dark:text-white dark:hover:bg-white dark:hover:text-[#050507]"
-            >
-              {isZh ? '剔除失效 (6)' : 'Prune Invalid (6)'}
-            </button>
+            <div class="flex items-center gap-1.5">
+              <button
+                type="button"
+                id="key-matrix-scan-btn"
+                title={isZh ? '模拟 24 并发测活扫描' : 'Replay concurrent scan wave'}
+                class="font-mono-tech cursor-pointer rounded-full border border-black/10 bg-white/80 px-2.5 py-1 text-[11px] font-medium text-zinc-600 transition-all hover:border-black/25 hover:text-zinc-950 active:scale-95 dark:border-white/12 dark:bg-white/[0.04] dark:text-zinc-300 dark:hover:border-white/25 dark:hover:text-white"
+              >
+                {isZh ? '并发测活' : 'Scan'}
+              </button>
+              <button
+                type="button"
+                id="key-matrix-prune-btn"
+                data-prune-label={isZh ? '剔除失效 (6)' : 'Prune Invalid (6)'}
+                data-reset-label={isZh ? '重置 24 把' : 'Reset 24'}
+                class="font-mono-tech cursor-pointer rounded-full border border-black/15 bg-black/[0.05] px-3 py-1 text-[11px] font-medium text-zinc-900 transition-all hover:bg-zinc-950 hover:text-white active:scale-95 dark:border-white/15 dark:bg-white/[0.08] dark:text-white dark:hover:bg-white dark:hover:text-[#050507]"
+              >
+                {isZh ? '剔除失效 (6)' : 'Prune Invalid (6)'}
+              </button>
+            </div>
           </div>
           <h3 class="mt-3 text-xl font-bold tracking-tight text-zinc-950 sm:text-2xl dark:text-white">
             {isZh ? '24 把密钥并发清洗，一键导出真活池' : 'Cleanse 24 Keys Concurrently & Export Valid Pool'}
@@ -227,107 +563,430 @@ const keyCells = [
           <p class="mt-2.5 text-sm leading-relaxed text-zinc-600 dark:text-zinc-400">
             {
               isZh
-                ? '支持零消耗查余额或极简对话测活。点击右上角「剔除失效」按钮，实时体验剔除 401/欠费密钥并按 One-API 格式导出。'
-                : 'Verify quotas at zero tokens or run live pings. Click "Prune Invalid" above to clear dead 401/exhausted keys and prepare a clean One-API export.'
+                ? '支持零消耗查余额或极简对话测活。悬停任意槽位查看密钥遥测，点击「剔除失效」实时清洗 401/欠费密钥并按 One-API 格式导出。'
+                : 'Verify quotas at zero tokens or run live pings. Hover any LED cell to inspect key telemetry, or prune dead 401/exhausted keys for One-API export.'
             }
           </p>
         </div>
 
-        <div class="mt-8 rounded-2xl border border-black/[0.07] bg-[#f4f5f8] p-5 dark:border-white/[0.07] dark:bg-black/50">
-          <div class="font-mono-tech mb-3.5 flex items-center justify-between text-[11px]">
-            <span id="key-matrix-summary" class="text-zinc-700 dark:text-zinc-300">
-              {isZh ? '18 有效 · 3 欠费 · 2 失效 · 1 限流' : '18 Active · 3 Quota · 2 Invalid · 1 429'}
+        <div class="tech-dot-grid mt-7 flex flex-col justify-between rounded-2xl border border-black/[0.08] bg-[#f3f5f9]/90 p-4 shadow-[inset_0_1px_2px_rgba(15,23,42,0.04)] sm:p-5 dark:border-white/[0.08] dark:bg-[#07080c]/90 dark:shadow-none">
+          <!-- Top Summary & Pool Value -->
+          <div class="font-mono-tech mb-3.5 flex items-center justify-between gap-2 text-[10.5px]">
+            <div id="key-matrix-summary" class="flex flex-wrap items-center gap-x-2.5 gap-y-1 text-zinc-700 dark:text-zinc-300">
+              <span class="inline-flex items-center gap-1">
+                <span class="h-1.5 w-1.5 rounded-full bg-emerald-500"></span>
+                <span>{isZh ? '18 有效' : '18 Live'}</span>
+              </span>
+              <span class="inline-flex items-center gap-1">
+                <span class="h-1.5 w-1.5 rounded-full bg-amber-500"></span>
+                <span>{isZh ? '3 欠费' : '3 Quota'}</span>
+              </span>
+              <span class="inline-flex items-center gap-1">
+                <span class="h-1.5 w-1.5 rounded-full bg-rose-500"></span>
+                <span>{isZh ? '2 失效' : '2 Dead'}</span>
+              </span>
+              <span class="inline-flex items-center gap-1">
+                <span class="h-1.5 w-1.5 rounded-full bg-zinc-400"></span>
+                <span>{isZh ? '1 限流' : '1 429'}</span>
+              </span>
+            </div>
+            <span class="shrink-0 rounded-md border border-emerald-500/25 bg-emerald-500/10 px-2 py-0.5 text-[11px] font-semibold text-emerald-700 dark:border-emerald-400/25 dark:bg-emerald-400/10 dark:text-emerald-400">
+              $428.50
             </span>
-            <span class="font-semibold text-emerald-600 dark:text-emerald-400">$428.50</span>
           </div>
-          <div id="key-matrix-grid" class="grid grid-cols-8 gap-2">
+
+          <!-- 24 Tactile Hardware LED Keycaps -->
+          <div id="key-matrix-grid" class="grid grid-cols-6 gap-1.5 sm:grid-cols-8 sm:gap-2">
             {
-              keyCells.map((st, idx) => (
-                <div
-                  data-key-state={st}
+              keyCells.map((cell, idx) => (
+                <button
+                  type="button"
+                  data-key-state={cell.state}
+                  data-key-index={String(idx + 1).padStart(2, '0')}
+                  data-key-suffix={cell.suffix}
+                  data-key-ms={String(cell.ms)}
+                  data-key-balance={cell.balance}
                   class:list={[
-                    'key-led-cell font-mono-tech flex h-8 items-center justify-center rounded-md border text-[10px] font-medium transition-all duration-300',
-                    st === 'active' &&
-                      'border-emerald-500/30 bg-emerald-500/12 text-emerald-700 dark:border-emerald-400/25 dark:bg-emerald-400/10 dark:text-emerald-300',
-                    st === 'quota' &&
-                      'border-amber-500/35 bg-amber-500/12 text-amber-700 dark:border-amber-400/25 dark:bg-amber-400/10 dark:text-amber-300',
-                    st === 'invalid' &&
-                      'border-rose-500/35 bg-rose-500/12 text-rose-700 dark:border-[#ff453a]/35 dark:bg-[#ff453a]/12 dark:text-[#ff453a]',
-                    st === 'rate' &&
-                      'border-black/15 bg-white text-zinc-600 dark:border-white/15 dark:bg-white/[0.06] dark:text-zinc-300',
+                    'key-led-cell group font-mono-tech relative flex h-9 cursor-pointer items-center justify-center rounded-lg border text-[10.5px] font-medium shadow-[inset_0_1px_0_rgba(255,255,255,0.75),0_1px_2px_rgba(15,23,42,0.04)] transition-all duration-200 hover:-translate-y-0.5 hover:shadow-md focus:outline-none dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.08)]',
+                    cell.state === 'active' &&
+                      'border-emerald-500/30 bg-emerald-500/[0.11] text-emerald-800 hover:border-emerald-500/60 hover:bg-emerald-500/[0.18] dark:border-emerald-400/25 dark:bg-emerald-400/[0.1] dark:text-emerald-300 dark:hover:border-emerald-400/55',
+                    cell.state === 'quota' &&
+                      'border-amber-500/35 bg-amber-500/[0.12] text-amber-800 hover:border-amber-500/60 hover:bg-amber-500/[0.2] dark:border-amber-400/25 dark:bg-amber-400/[0.1] dark:text-amber-300 dark:hover:border-amber-400/55',
+                    cell.state === 'invalid' &&
+                      'border-rose-500/35 bg-rose-500/[0.12] text-rose-700 hover:border-rose-500/60 hover:bg-rose-500/[0.2] dark:border-[#ff453a]/35 dark:bg-[#ff453a]/[0.12] dark:text-[#ff6961] dark:hover:border-[#ff453a]/65',
+                    cell.state === 'rate' &&
+                      'border-black/15 bg-white text-zinc-700 hover:border-zinc-500/50 dark:border-white/15 dark:bg-white/[0.06] dark:text-zinc-300 dark:hover:border-white/35',
                   ]}
                 >
-                  {String(idx + 1).padStart(2, '0')}
-                </div>
+                  <span
+                    aria-hidden="true"
+                    class:list={[
+                      'absolute top-1 right-1 h-1.5 w-1.5 rounded-full',
+                      cell.state === 'active' && 'bg-emerald-500 shadow-[0_0_5px_rgba(16,185,129,0.75)]',
+                      cell.state === 'quota' && 'bg-amber-500',
+                      cell.state === 'invalid' && 'bg-rose-500 dark:bg-[#ff453a]',
+                      cell.state === 'rate' && 'bg-zinc-400 dark:bg-zinc-500',
+                    ]}
+                  />
+                  <span>{String(idx + 1).padStart(2, '0')}</span>
+                </button>
               ))
             }
+          </div>
+
+          <!-- Bottom Live Key Telemetry Inspector Strip -->
+          <div class="font-mono-tech mt-3.5 flex items-center justify-between gap-2 rounded-lg border border-black/[0.06] bg-white/80 px-3 py-1.5 text-[10.5px] text-zinc-600 dark:border-white/[0.07] dark:bg-white/[0.03] dark:text-zinc-400">
+            <span id="key-matrix-inspector" class="truncate">
+              {isZh ? '悬停任意槽位查看密钥详情 · 24/24 就绪' : 'Hover any keycap to inspect telemetry · 24/24 ready'}
+            </span>
+            <span id="key-matrix-inspector-badge" class="shrink-0 font-semibold text-zinc-500 dark:text-zinc-400">
+              One-API
+            </span>
           </div>
         </div>
       </article>
     </div>
 
-    <!-- ROW 3: Quiet Architectural 3-Column Feature Strip -->
+    <!-- ROW 3 (2-COLUMN INTERACTIVE SPLIT): Wire-Client UA Spoofing + Multimodal Image/TTS Probing -->
+    <div class="mt-6 grid gap-6 lg:grid-cols-12">
+      <!-- Left: Panel 04 · Wire-Client Identity & CLI Whitelist Detection -->
+      <article
+        data-reveal-item
+        class="instrument-panel flex flex-col justify-between border border-black/[0.08] p-6 sm:p-8 lg:col-span-6 dark:border-white/[0.09]"
+      >
+        <div>
+          <div class="flex items-center justify-between gap-2">
+            <span class="font-mono-tech text-[11px] tracking-[0.18em] text-zinc-500 uppercase">
+              04 · WIRE-CLIENT IDENTITY
+            </span>
+            <span class="font-mono-tech rounded-full border border-amber-500/30 bg-amber-500/10 px-2.5 py-0.5 text-[10.5px] font-medium text-amber-700 dark:border-amber-400/25 dark:bg-amber-400/10 dark:text-amber-300">
+              clientRestricted
+            </span>
+          </div>
+          <h3 class="mt-3 text-xl font-bold tracking-tight text-zinc-950 sm:text-2xl dark:text-white">
+            {isZh ? '客户端身份伪装，专治 CLI 白名单软拦截' : 'Wire-Client UA Spoofing for CLI Whitelists'}
+          </h3>
+          <p class="mt-2.5 text-sm leading-relaxed text-zinc-600 dark:text-zinc-400">
+            {
+              isZh
+                ? '自动识别仅放行特定 CLI 客户端的软拦截并标记为 clientRestricted；单次测活可一键切换 Claude Code、Codex、Oh My Pi 等客户端预设，并智能联动提示切换协议。'
+                : 'Auto-detects CLI-whitelist soft-blocks as clientRestricted. Switch per-run spoofed User-Agent presets (Claude Code, Codex, Oh My Pi) with automatic protocol nudges.'
+            }
+          </p>
+        </div>
+
+        <div
+          id="wire-client-stage"
+          data-presets={JSON.stringify(wireClientPresets)}
+          class="tech-dot-grid mt-7 flex flex-col justify-between rounded-2xl border border-black/[0.08] bg-[#f3f5f9]/90 p-4 shadow-[inset_0_1px_2px_rgba(15,23,42,0.04)] sm:p-5 dark:border-white/[0.08] dark:bg-[#07080c]/90 dark:shadow-none"
+        >
+          <!-- Clickable Wire-Client Preset Pills -->
+          <div class="flex flex-wrap gap-1.5" role="tablist" aria-label={isZh ? '客户端身份预设' : 'Wire client presets'}>
+            {
+              wireClientPresets.map((p, idx) => (
+                <button
+                  type="button"
+                  role="tab"
+                  aria-selected={idx === 0 ? 'true' : 'false'}
+                  data-ua-preset={p.id}
+                  class:list={[
+                    'ua-preset-btn font-mono-tech inline-flex cursor-pointer items-center gap-1.5 rounded-full border px-2.5 py-1 text-[11px] font-medium transition-all active:scale-95 focus:outline-none focus-visible:ring-2 focus-visible:ring-zinc-400/50',
+                    idx === 0
+                      ? 'border-zinc-900 bg-zinc-950 text-white dark:border-white dark:bg-white dark:text-[#050507]'
+                      : 'border-black/10 bg-white/85 text-zinc-700 hover:border-black/25 hover:text-zinc-950 dark:border-white/10 dark:bg-white/[0.04] dark:text-zinc-300 dark:hover:border-white/25 dark:hover:text-white',
+                  ]}
+                >
+                  {p.id === 'oh-my-pi' && (
+                    <span class="bg-gradient-to-tr from-amber-500 via-rose-500 to-violet-500 bg-clip-text font-serif text-xs font-bold text-transparent">
+                      π
+                    </span>
+                  )}
+                  {p.id === 'claude-code' && (
+                    <span class="h-1.5 w-1.5 rounded-full bg-amber-500"></span>
+                  )}
+                  {p.id === 'codex' && (
+                    <span class="h-1.5 w-1.5 rounded-full bg-emerald-500"></span>
+                  )}
+                  {p.id === 'none' && (
+                    <span class="h-1.5 w-1.5 rounded-full bg-zinc-400"></span>
+                  )}
+                  <span>{p.label}</span>
+                </button>
+              ))
+            }
+          </div>
+
+          <!-- Simulated HTTP Header & Protocol Inspection Box -->
+          <div class="mt-3.5 rounded-xl border border-black/[0.07] bg-white/90 p-3.5 dark:border-white/[0.08] dark:bg-[#0d0f15]">
+            <div class="font-mono-tech flex items-center justify-between gap-2 text-[10.5px]">
+              <span class="text-zinc-400 dark:text-zinc-500">User-Agent</span>
+              <span
+                id="ua-protocol-badge"
+                class="rounded bg-black/[0.04] px-1.5 py-0.5 text-[10px] text-zinc-600 dark:bg-white/[0.07] dark:text-zinc-300"
+              >
+                {wireClientPresets[0].protocol}
+              </span>
+            </div>
+            <div
+              id="ua-header-val"
+              class="font-mono-tech mt-1 truncate text-xs font-medium text-zinc-900 dark:text-zinc-100"
+            >
+              {wireClientPresets[0].ua}
+            </div>
+
+            <div class="font-mono-tech mt-3 flex items-center justify-between gap-2 border-t border-black/[0.06] pt-2.5 text-[10.5px] dark:border-white/[0.07]">
+              <span id="ua-status-pill" class="inline-flex items-center gap-1.5 font-semibold text-rose-600 dark:text-[#ff453a]">
+                <span class="h-1.5 w-1.5 rounded-full bg-current"></span>
+                <span>{wireClientPresets[0].status}</span>
+              </span>
+              <span id="ua-latency-val" class="text-zinc-500">{wireClientPresets[0].latency}</span>
+            </div>
+          </div>
+
+          <div
+            id="ua-note-bar"
+            class="font-mono-tech mt-3 truncate rounded-lg border border-black/[0.06] bg-white/80 px-3 py-1.5 text-[10.5px] text-zinc-600 dark:border-white/[0.07] dark:bg-white/[0.03] dark:text-zinc-400"
+          >
+            {wireClientPresets[0].note}
+          </div>
+        </div>
+      </article>
+
+      <!-- Right: Panel 05 · Multimodal Image & TTS Probing + Playground -->
+      <article
+        data-reveal-item
+        class="instrument-panel flex flex-col justify-between border border-black/[0.08] p-6 sm:p-8 lg:col-span-6 dark:border-white/[0.09]"
+      >
+        <div>
+          <div class="flex items-center justify-between gap-2">
+            <span class="font-mono-tech text-[11px] tracking-[0.18em] text-zinc-500 uppercase">
+              05 · MULTIMODAL PLAYGROUND
+            </span>
+            <div class="inline-flex rounded-full border border-black/10 bg-black/[0.03] p-0.5 dark:border-white/10 dark:bg-white/[0.04]" role="tablist">
+              <button
+                type="button"
+                role="tab"
+                aria-selected="true"
+                data-mm-tab="image"
+                class="mm-tab-btn font-mono-tech cursor-pointer rounded-full bg-zinc-950 px-2.5 py-0.5 text-[10.5px] font-medium text-white transition-all dark:bg-white dark:text-[#050507]"
+              >
+                {isZh ? '生图' : 'Image'}
+              </button>
+              <button
+                type="button"
+                role="tab"
+                aria-selected="false"
+                data-mm-tab="tts"
+                class="mm-tab-btn font-mono-tech cursor-pointer rounded-full px-2.5 py-0.5 text-[10.5px] font-medium text-zinc-600 transition-all hover:text-zinc-950 dark:text-zinc-400 dark:hover:text-white"
+              >
+                TTS
+              </button>
+              <button
+                type="button"
+                role="tab"
+                aria-selected="false"
+                data-mm-tab="probes"
+                class="mm-tab-btn font-mono-tech cursor-pointer rounded-full px-2.5 py-0.5 text-[10.5px] font-medium text-zinc-600 transition-all hover:text-zinc-950 dark:text-zinc-400 dark:hover:text-white"
+              >
+                {isZh ? '微探针' : 'Probes'}
+              </button>
+            </div>
+          </div>
+          <h3 class="mt-3 text-xl font-bold tracking-tight text-zinc-950 sm:text-2xl dark:text-white">
+            {isZh ? '不止对话：生图、TTS 与 9 项能力微探针' : 'Beyond Chat: Image, TTS & 9 Active Micro-Probes'}
+          </h3>
+          <p class="mt-2.5 text-sm leading-relaxed text-zinc-600 dark:text-zinc-400">
+            {
+              isZh
+                ? '原生支持生图（Image Generation）与语音合成（TTS）端点验真与 Playground 实时预览/试听；对话模型可发起 Vision / Tools / Reasoning / JSON 主动微探针实测。'
+                : 'Native probing & inline Playground preview for Image Generation and TTS endpoints, alongside live Vision, Tools, Reasoning, and JSON micro-probes.'
+            }
+          </p>
+        </div>
+
+        <div class="tech-dot-grid mt-7 flex flex-col justify-between rounded-2xl border border-black/[0.08] bg-[#f3f5f9]/90 p-4 shadow-[inset_0_1px_2px_rgba(15,23,42,0.04)] sm:p-5 dark:border-white/[0.08] dark:bg-[#07080c]/90 dark:shadow-none">
+          <!-- TAB 1: Image Generation Preview -->
+          <div data-mm-pane="image" class="flex flex-col gap-3">
+            <div class="flex items-center gap-3.5 rounded-xl border border-black/[0.07] bg-white/90 p-3 dark:border-white/[0.08] dark:bg-[#0d0f15]">
+              <!-- Crisp Procedural Studio Render Thumbnail -->
+              <div class="relative flex h-20 w-24 shrink-0 items-center justify-center overflow-hidden rounded-lg border border-black/10 bg-gradient-to-br from-[#0f172a] via-[#1e293b] to-[#312e81] shadow-inner dark:border-white/15">
+                <div class="absolute -top-4 -right-4 h-14 w-14 rounded-full bg-cyan-400/40 blur-md"></div>
+                <div class="absolute -bottom-3 -left-3 h-12 w-12 rounded-full bg-fuchsia-500/40 blur-md"></div>
+                <svg class="relative h-9 w-9 text-white/90" viewBox="0 0 36 36" fill="none" aria-hidden="true">
+                  <circle cx="18" cy="18" r="10" stroke="currentColor" stroke-width="1.4" stroke-opacity="0.7" />
+                  <path d="M12 22l5-6 4 4 3-3 4 5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
+                  <circle cx="14.5" cy="13.5" r="1.6" fill="currentColor" />
+                </svg>
+                <span class="font-mono-tech absolute right-1 bottom-1 rounded bg-black/65 px-1 py-0.5 text-[8px] font-medium text-white">
+                  1024²
+                </span>
+              </div>
+              <div class="min-w-0 flex-1">
+                <div class="flex items-center justify-between gap-2">
+                  <span class="font-mono-tech truncate text-xs font-semibold text-zinc-900 dark:text-white">
+                    gpt-image-1.5
+                  </span>
+                  <span class="font-mono-tech shrink-0 rounded bg-emerald-500/12 px-1.5 py-0.5 text-[9.5px] font-semibold text-emerald-700 dark:text-emerald-400">
+                    200 OK
+                  </span>
+                </div>
+                <p class="mt-1 line-clamp-2 text-[11px] leading-relaxed text-zinc-500 dark:text-zinc-400">
+                  {isZh ? 'Prompt: “极简磨砂玻璃光学棱镜，棚拍微距光影”' : 'Prompt: "Frosted optical prism, studio macro lighting"'}
+                </p>
+                <div class="font-mono-tech mt-1.5 flex items-center gap-3 text-[10px] text-zinc-500">
+                  <span>PNG · 1.42 MB</span>
+                  <span>2.38s</span>
+                  <span class="text-emerald-600 dark:text-emerald-400">b64_json ✓</span>
+                </div>
+              </div>
+            </div>
+            <div class="font-mono-tech flex items-center justify-between rounded-lg border border-black/[0.06] bg-white/80 px-3 py-1.5 text-[10.5px] text-zinc-600 dark:border-white/[0.07] dark:bg-white/[0.03] dark:text-zinc-400">
+              <span>POST /v1/images/generations</span>
+              <span class="font-semibold text-emerald-600 dark:text-emerald-400">Playground Ready</span>
+            </div>
+          </div>
+
+          <!-- TAB 2: TTS Audio Synthesis Waveform Preview -->
+          <div data-mm-pane="tts" class="hidden flex-col gap-3">
+            <div class="rounded-xl border border-black/[0.07] bg-white/90 p-3.5 dark:border-white/[0.08] dark:bg-[#0d0f15]">
+              <div class="flex items-center justify-between gap-2">
+                <div class="flex items-center gap-2">
+                  <button
+                    type="button"
+                    id="tts-play-btn"
+                    class="flex h-7 w-7 cursor-pointer items-center justify-center rounded-full bg-zinc-950 text-white transition-transform hover:scale-105 active:scale-95 dark:bg-white dark:text-[#050507]"
+                    aria-label={isZh ? '模拟试听语音波形' : 'Toggle waveform preview'}
+                  >
+                    <svg id="tts-play-icon" class="ml-0.5 h-3 w-3 fill-current" viewBox="0 0 16 16">
+                      <path d="M4 3l10 5-10 5V3z" />
+                    </svg>
+                  </button>
+                  <div>
+                    <div class="font-mono-tech text-xs font-semibold text-zinc-900 dark:text-white">
+                      tts-1-hd · nova
+                    </div>
+                    <div class="font-mono-tech text-[10px] text-zinc-500">
+                      24kHz MP3 · TTFA 312ms · 4.2s
+                    </div>
+                  </div>
+                </div>
+                <span class="font-mono-tech rounded bg-emerald-500/12 px-1.5 py-0.5 text-[9.5px] font-semibold text-emerald-700 dark:text-emerald-400">
+                  audio/mpeg ✓
+                </span>
+              </div>
+
+              <!-- Animated Equalizer Waveform -->
+              <div id="tts-waveform" class="mt-3.5 flex h-9 items-center justify-between gap-1 px-1">
+                {
+                  ttsBars.map((h, i) => (
+                    <span
+                      class="tts-bar w-full origin-center rounded-full bg-zinc-900/75 transition-colors dark:bg-emerald-400/80"
+                      style={`height: ${h}%; animation-delay: ${(i * 55) % 420}ms;`}
+                    />
+                  ))
+                }
+              </div>
+            </div>
+            <div class="font-mono-tech flex items-center justify-between rounded-lg border border-black/[0.06] bg-white/80 px-3 py-1.5 text-[10.5px] text-zinc-600 dark:border-white/[0.07] dark:bg-white/[0.03] dark:text-zinc-400">
+              <span>POST /v1/audio/speech</span>
+              <span class="font-semibold text-zinc-500 dark:text-zinc-400">
+                {isZh ? '点击 ▶ 预览音频波形' : 'Click ▶ to preview wave'}
+              </span>
+            </div>
+          </div>
+
+          <!-- TAB 3: 9 Active Micro-Probes -->
+          <div data-mm-pane="probes" class="hidden flex-col gap-3">
+            <div class="grid grid-cols-3 gap-2 rounded-xl border border-black/[0.07] bg-white/90 p-3 dark:border-white/[0.08] dark:bg-[#0d0f15]">
+              {[
+                { name: 'Vision', ok: true },
+                { name: 'Tools', ok: true },
+                { name: 'Reasoning', ok: true },
+                { name: 'JSON Schema', ok: true },
+                { name: 'Streaming', ok: true },
+                { name: 'Cache Hit', ok: true },
+              ].map((item) => (
+                <div class="font-mono-tech flex items-center justify-between rounded-lg border border-emerald-500/25 bg-emerald-500/[0.08] px-2.5 py-2 text-[10.5px] text-emerald-800 dark:border-emerald-400/20 dark:bg-emerald-400/[0.08] dark:text-emerald-300">
+                  <span class="truncate">{item.name}</span>
+                  <span class="ml-1 font-bold">✓</span>
+                </div>
+              ))}
+            </div>
+            <div class="font-mono-tech flex items-center justify-between rounded-lg border border-black/[0.06] bg-white/80 px-3 py-1.5 text-[10.5px] text-zinc-600 dark:border-white/[0.07] dark:bg-white/[0.03] dark:text-zinc-400">
+              <span>models.dev ETag · {isZh ? '实测优先于宣称' : 'Verified over claimed'}</span>
+              <span class="font-semibold text-emerald-600 dark:text-emerald-400">9 Probes</span>
+            </div>
+          </div>
+        </div>
+      </article>
+    </div>
+
+    <!-- ROW 4: Quiet Architectural 3-Column Feature Strip -->
     <div
       data-reveal-item
-      class="mt-6 grid divide-y divide-black/[0.07] overflow-hidden rounded-[20px] border border-black/[0.08] bg-white shadow-[0_20px_50px_-24px_rgba(15,23,42,0.09)] md:grid-cols-3 md:divide-x md:divide-y-0 dark:divide-white/[0.08] dark:border-white/[0.09] dark:bg-[#0a0b0e]/85 dark:shadow-none"
+      class="instrument-panel mt-6 grid divide-y divide-black/[0.07] border border-black/[0.08] md:grid-cols-3 md:divide-x md:divide-y-0 dark:divide-white/[0.08] dark:border-white/[0.09]"
     >
-      <div class="p-7">
-        <div class="font-mono-tech text-[11px] text-zinc-500 uppercase">
-          04 · A/B DRIFT DIFF
+      <div class="flex flex-col justify-between p-6 sm:p-7">
+        <div>
+          <div class="font-mono-tech text-[11px] tracking-[0.18em] text-zinc-500 uppercase">
+            06 · MODEL LEDGER &amp; CACHE TOKENS
+          </div>
+          <h4 class="mt-2.5 text-base font-semibold tracking-tight text-zinc-950 dark:text-white">
+            {isZh ? '按模型验真台账与 Cache Token 统计' : 'Per-Model Ledger & Cache Token Tracking'}
+          </h4>
+          <p class="mt-2 text-xs leading-relaxed text-zinc-600 dark:text-zinc-400">
+            {
+              isZh
+                ? '本地 SQLite WAL 留存完整请求与响应头，新增按模型维度台账表，折叠行直显 Input / Output / Cache Tokens 与历史漂移对比。'
+                : 'Local SQLite WAL stores full wire traces with a per-model verification ledger, tracking Input/Output/Cache tokens and historical drift.'
+            }
+          </p>
         </div>
-        <h4 class="mt-2.5 text-base font-semibold text-zinc-950 dark:text-white">
-          {isZh ? '历史横向对比，抓出暗中降级' : 'Side-by-Side Drift Detection'}
-        </h4>
-        <p class="mt-2 text-xs leading-relaxed text-zinc-600 dark:text-zinc-400">
-          {
-            isZh
-              ? '本地 SQLite 留存完整请求与响应头，任意两次验真一键对比首字延迟涨跌与返回模型漂移。'
-              : 'Compare any two historical SQLite runs to expose latency regressions and silent model swaps.'
-          }
-        </p>
-        <div class="font-mono-tech mt-5 flex items-center justify-between border-t border-black/[0.06] pt-3.5 text-[11px] dark:border-white/[0.06]">
-          <span class="text-zinc-500">Tue 238ms</span>
-          <span class="text-[#e11d48] dark:text-[#ff453a]">Fri 642ms · Drift +1</span>
-        </div>
-      </div>
-
-      <div class="p-7">
-        <div class="font-mono-tech text-[11px] text-zinc-500 uppercase">
-          05 · 9 MICRO-PROBES
-        </div>
-        <h4 class="mt-2.5 text-base font-semibold text-zinc-950 dark:text-white">
-          {isZh ? '主动微探针 × models.dev 目录' : 'Active Micro-Probes × models.dev'}
-        </h4>
-        <p class="mt-2 text-xs leading-relaxed text-zinc-600 dark:text-zinc-400">
-          {
-            isZh
-              ? '区分「上游元数据宣称」与「微探针实测通过」，覆盖 Vision / Tools / Reasoning / JSON 与 ETag 增量定价目录。'
-              : 'Separates claimed metadata from live-verified Vision, Tools, Reasoning, and JSON Schema probes.'
-          }
-        </p>
-        <div class="font-mono-tech mt-5 flex items-center gap-3 border-t border-black/[0.06] pt-3.5 text-[11px] text-zinc-700 dark:border-white/[0.06] dark:text-zinc-300">
-          <span>Vision ✓</span>
-          <span>Tools ✓</span>
-          <span>Reason ✓</span>
-          <span>JSON ✓</span>
+        <div class="font-mono-tech mt-6 flex items-center justify-between gap-2 border-t border-black/[0.06] pt-3.5 text-[11px] dark:border-white/[0.06]">
+          <span class="text-zinc-500">In 1.2K · Out 380</span>
+          <span class="text-emerald-600 dark:text-emerald-400">Cache 940 hit</span>
         </div>
       </div>
 
-      <div class="p-7">
-        <div class="font-mono-tech text-[11px] text-zinc-500 uppercase">
-          06 · MENUBAR &amp; PROXY
+      <div class="flex flex-col justify-between p-6 sm:p-7">
+        <div>
+          <div class="font-mono-tech text-[11px] tracking-[0.18em] text-zinc-500 uppercase">
+            07 · OFFICIAL TIER &amp; SMART PASTE
+          </div>
+          <h4 class="mt-2.5 text-base font-semibold tracking-tight text-zinc-950 dark:text-white">
+            {isZh ? '官方 Tier 识别与非 sk- 密钥兼容' : 'Official Tier Detection & Any-Prefix Keys'}
+          </h4>
+          <p class="mt-2 text-xs leading-relaxed text-zinc-600 dark:text-zinc-400">
+            {
+              isZh
+                ? '从响应头自动推断 OpenAI Tier 1–5 与 Anthropic Tier 1–4 限流等级；智能粘贴全面兼容非 sk- 前缀通用密钥与 # 原始路径。'
+                : 'Infers OpenAI Tier 1–5 and Anthropic Tier 1–4 from headers, while smart paste parses non-sk- keys and raw # URL paths.'
+            }
+          </p>
         </div>
-        <h4 class="mt-2.5 text-base font-semibold text-zinc-950 dark:text-white">
-          {isZh ? '状态栏极速小窗与智能代理分流' : 'Menu Bar Popover & Proxy Bypass'}
-        </h4>
-        <p class="mt-2 text-xs leading-relaxed text-zinc-600 dark:text-zinc-400">
-          {
-            isZh
-              ? '点击菜单栏图标秒呼极速验活小窗；支持 HTTP / SOCKS5h 代理，且 Ollama / LM Studio 等局域网地址自动直连。'
-              : 'Instant menu bar quick-probe popover with HTTP/SOCKS5h proxy support and automatic LAN direct bypass.'
-          }
-        </p>
-        <div class="font-mono-tech mt-5 flex items-center justify-between border-t border-black/[0.06] pt-3.5 text-[11px] text-zinc-500 dark:border-white/[0.06] dark:text-zinc-400">
+        <div class="font-mono-tech mt-6 flex items-center justify-between gap-2 border-t border-black/[0.06] pt-3.5 text-[11px] dark:border-white/[0.06]">
+          <span class="text-zinc-700 dark:text-zinc-300">OpenAI Tier 5</span>
+          <span class="text-zinc-500">Anthropic Tier 4</span>
+        </div>
+      </div>
+
+      <div class="flex flex-col justify-between p-6 sm:p-7">
+        <div>
+          <div class="font-mono-tech text-[11px] tracking-[0.18em] text-zinc-500 uppercase">
+            08 · MENUBAR &amp; SMART PROXY
+          </div>
+          <h4 class="mt-2.5 text-base font-semibold tracking-tight text-zinc-950 dark:text-white">
+            {isZh ? '状态栏极速小窗与智能代理分流' : 'Menu Bar Popover & Proxy Bypass'}
+          </h4>
+          <p class="mt-2 text-xs leading-relaxed text-zinc-600 dark:text-zinc-400">
+            {
+              isZh
+                ? '点击菜单栏图标秒呼液态玻璃极速小窗；内置 HTTP / SOCKS5h 代理与连通性测试，Ollama / LM Studio 等局域网地址自动直连。'
+                : 'Instant menu bar quick-probe popover with HTTP/SOCKS5h proxy testing and automatic LAN direct bypass for local engines.'
+            }
+          </p>
+        </div>
+        <div class="font-mono-tech mt-6 flex items-center justify-between gap-2 border-t border-black/[0.06] pt-3.5 text-[11px] text-zinc-500 dark:border-white/[0.06] dark:text-zinc-400">
           <span>⌘⇧V Quick Probe</span>
           <span class="text-emerald-600 dark:text-emerald-400">LAN Direct</span>
         </div>
@@ -341,30 +1000,322 @@ const keyCells = [
     const stage = document.getElementById('xray-lens-stage');
     const truthLayer = document.getElementById('xray-truth-layer');
     const handle = document.getElementById('xray-lens-handle');
+    const pctEl = document.getElementById('xray-lens-pct');
 
     if (stage && truthLayer && handle && stage.dataset.bound !== '1') {
       stage.dataset.bound = '1';
-      const setLensRatio = (ratio: number) => {
-        const clamped = Math.max(8, Math.min(92, ratio * 100));
+      let currentPct = 54;
+      let sweepRaf: number | null = null;
+
+      const setLensPct = (pct: number) => {
+        const clamped = Math.max(8, Math.min(92, pct));
+        currentPct = clamped;
         truthLayer.style.clipPath = `inset(0 ${(100 - clamped).toFixed(2)}% 0 0)`;
         handle.style.left = `${clamped.toFixed(2)}%`;
+        if (pctEl) pctEl.textContent = `${Math.round(clamped)}%`;
       };
 
-      stage.addEventListener('pointermove', (e) => {
+      const cancelSweep = () => {
+        if (sweepRaf !== null) {
+          cancelAnimationFrame(sweepRaf);
+          sweepRaf = null;
+        }
+      };
+
+      const animateSweep = (fromPct: number, toPct: number, duration = 620) => {
+        cancelSweep();
+        const start = performance.now();
+        const step = (now: number) => {
+          const t = Math.min(1, (now - start) / duration);
+          const eased = 1 - Math.pow(1 - t, 3);
+          setLensPct(fromPct + (toPct - fromPct) * eased);
+          if (t < 1) {
+            sweepRaf = requestAnimationFrame(step);
+          } else {
+            sweepRaf = null;
+          }
+        };
+        sweepRaf = requestAnimationFrame(step);
+      };
+
+      const updateFromPointer = (e: PointerEvent) => {
+        cancelSweep();
         const rect = stage.getBoundingClientRect();
-        setLensRatio((e.clientX - rect.left) / rect.width);
+        if (!rect.width) return;
+        setLensPct(((e.clientX - rect.left) / rect.width) * 100);
+      };
+
+      stage.addEventListener('pointerdown', (e) => {
+        stage.setPointerCapture?.(e.pointerId);
+        updateFromPointer(e);
+      });
+      stage.addEventListener('pointermove', (e) => {
+        if (e.pointerType === 'mouse' || e.buttons > 0) {
+          updateFromPointer(e);
+        }
+      });
+
+      // Interactive counterfeit case switcher
+      type XrayCase = {
+        id: string;
+        claimedPrice: string;
+        claimedModel: string;
+        claimedDesc: string;
+        claimedCaps: string[];
+        truthMarkup: string;
+        truthModel: string;
+        truthDesc: string;
+        truthCaps: Array<{ label: string; ok: boolean }>;
+      };
+
+      let cases: XrayCase[] = [];
+      try {
+        cases = JSON.parse(stage.getAttribute('data-cases') || '[]');
+      } catch {
+        cases = [];
+      }
+
+      const tabs = Array.from(document.querySelectorAll<HTMLButtonElement>('.xray-case-tab'));
+      const claimedPriceEl = document.getElementById('xray-claimed-price');
+      const claimedModelEl = document.getElementById('xray-claimed-model');
+      const claimedDescEl = document.getElementById('xray-claimed-desc');
+      const claimedCapsEl = document.getElementById('xray-claimed-caps');
+      const truthMarkupEl = document.getElementById('xray-truth-markup');
+      const truthModelEl = document.getElementById('xray-truth-model');
+      const truthDescEl = document.getElementById('xray-truth-desc');
+      const truthCapsEl = document.getElementById('xray-truth-caps');
+
+      const activeClasses = [
+        'border-zinc-900',
+        'bg-zinc-950',
+        'text-white',
+        'dark:border-white',
+        'dark:bg-white',
+        'dark:text-[#050507]',
+      ];
+      const inactiveClasses = [
+        'border-black/12',
+        'bg-black/[0.03]',
+        'text-zinc-600',
+        'hover:border-black/25',
+        'hover:text-zinc-950',
+        'dark:border-white/12',
+        'dark:bg-white/[0.04]',
+        'dark:text-zinc-400',
+        'dark:hover:border-white/25',
+        'dark:hover:text-white',
+      ];
+
+      tabs.forEach((tab) => {
+        tab.addEventListener('click', () => {
+          const id = tab.getAttribute('data-xray-case');
+          const picked = cases.find((c) => c.id === id);
+          if (!picked) return;
+
+          tabs.forEach((btn) => {
+            const isActive = btn === tab;
+            btn.setAttribute('aria-selected', isActive ? 'true' : 'false');
+            btn.classList.remove(...(isActive ? inactiveClasses : activeClasses));
+            btn.classList.add(...(isActive ? activeClasses : inactiveClasses));
+          });
+
+          if (claimedPriceEl) claimedPriceEl.textContent = picked.claimedPrice;
+          if (claimedModelEl) claimedModelEl.textContent = picked.claimedModel;
+          if (claimedDescEl) claimedDescEl.textContent = picked.claimedDesc;
+          if (truthMarkupEl) truthMarkupEl.textContent = picked.truthMarkup;
+          if (truthModelEl) truthModelEl.textContent = picked.truthModel;
+          if (truthDescEl) truthDescEl.textContent = picked.truthDesc;
+
+          if (claimedCapsEl) {
+            claimedCapsEl.replaceChildren(
+              ...picked.claimedCaps.map((label) => {
+                const chip = document.createElement('span');
+                chip.className =
+                  'flex items-center justify-between truncate rounded-lg border border-black/[0.07] bg-white/85 px-2.5 py-1.5 text-zinc-500 dark:border-white/[0.08] dark:bg-white/[0.04] dark:text-zinc-400';
+                const left = document.createElement('span');
+                left.className = 'truncate';
+                left.textContent = label;
+                const right = document.createElement('span');
+                right.className = 'ml-1 shrink-0 text-[9.5px] opacity-65';
+                right.textContent = 'Claimed';
+                chip.append(left, right);
+                return chip;
+              }),
+            );
+          }
+
+          if (truthCapsEl) {
+            truthCapsEl.replaceChildren(
+              ...picked.truthCaps.map((cap) => {
+                const chip = document.createElement('span');
+                chip.className = cap.ok
+                  ? 'flex items-center justify-between truncate rounded-lg border border-emerald-400/25 bg-emerald-400/10 px-2.5 py-1.5 text-emerald-300'
+                  : 'flex items-center justify-between truncate rounded-lg border border-[#ff453a]/40 bg-[#ff453a]/15 px-2.5 py-1.5 text-[#ff6961]';
+                const left = document.createElement('span');
+                left.className = cap.ok ? 'truncate' : 'truncate line-through';
+                left.textContent = cap.label;
+                const right = document.createElement('span');
+                right.className = 'ml-1 shrink-0 font-bold';
+                right.textContent = cap.ok ? '✓' : '✗';
+                chip.append(left, right);
+                return chip;
+              }),
+            );
+          }
+
+          animateSweep(currentPct > 45 ? 16 : 84, 58, 640);
+        });
       });
     }
 
+    // Panel 02: Interactive 302 Redirect Interception Simulator
+    const sim302Btn = document.getElementById('rust-302-sim-btn');
+    const evilNode = document.getElementById('rust-302-evil-node');
+    const shieldRing = document.getElementById('rust-shield-ring');
+    const shieldCounter = document.getElementById('rust-shield-counter');
+    const vaultLog = document.getElementById('rust-vault-log');
+    const vaultLogText = document.getElementById('rust-vault-log-text');
+    const vaultLogBadge = document.getElementById('rust-vault-log-badge');
+
+    if (sim302Btn && sim302Btn.dataset.bound !== '1') {
+      sim302Btn.dataset.bound = '1';
+      let blockedCount = 0;
+      let logResetTimer: number | null = null;
+      const isZh = (document.documentElement.lang || '').startsWith('zh');
+      const defaultLogText = vaultLogText?.textContent || '';
+
+      const trigger302Block = () => {
+        blockedCount += 1;
+
+        if (shieldRing) {
+          shieldRing.classList.remove('animate-shield-shockwave');
+          void shieldRing.offsetWidth;
+          shieldRing.classList.add('animate-shield-shockwave');
+        }
+        if (evilNode) {
+          evilNode.classList.remove('animate-threat-shake');
+          void evilNode.offsetWidth;
+          evilNode.classList.add('animate-threat-shake');
+        }
+        if (shieldCounter) {
+          shieldCounter.textContent = isZh
+            ? `已拦截 ${blockedCount} 次 302 · 0 泄露`
+            : `Blocked ${blockedCount}× 302 · 0 Leaks`;
+          shieldCounter.classList.add('border-rose-500/35', 'text-rose-700', 'dark:text-[#ff6961]');
+        }
+        if (vaultLog && vaultLogText && vaultLogBadge) {
+          vaultLog.classList.add('border-rose-500/30', 'bg-rose-500/[0.06]', 'dark:border-[#ff453a]/35', 'dark:bg-[#ff453a]/[0.08]');
+          vaultLogText.textContent = isZh
+            ? `已硬阻断 302 → evil.tld · Bearer sk-••••b4c5 未发出`
+            : `Dropped 302 → evil.tld · Bearer sk-••••b4c5 stripped`;
+          vaultLogBadge.textContent = 'BLOCKED';
+          vaultLogBadge.classList.remove('text-emerald-600', 'dark:text-emerald-400');
+          vaultLogBadge.classList.add('text-rose-600', 'dark:text-[#ff453a]');
+        }
+
+        if (logResetTimer) window.clearTimeout(logResetTimer);
+        logResetTimer = window.setTimeout(() => {
+          if (vaultLog && vaultLogText && vaultLogBadge) {
+            vaultLog.classList.remove('border-rose-500/30', 'bg-rose-500/[0.06]', 'dark:border-[#ff453a]/35', 'dark:bg-[#ff453a]/[0.08]');
+            vaultLogText.textContent = defaultLogText;
+            vaultLogBadge.textContent = 'SAFE';
+            vaultLogBadge.classList.remove('text-rose-600', 'dark:text-[#ff453a]');
+            vaultLogBadge.classList.add('text-emerald-600', 'dark:text-emerald-400');
+          }
+        }, 2600);
+      };
+
+      sim302Btn.addEventListener('click', trigger302Block);
+      evilNode?.addEventListener('click', trigger302Block);
+    }
+
+    // Panel 03: Interactive 24-Key Hardware LED Matrix (Hover Telemetry + Scan Wave + Prune)
     const pruneBtn = document.getElementById('key-matrix-prune-btn');
+    const scanBtn = document.getElementById('key-matrix-scan-btn');
     const summaryEl = document.getElementById('key-matrix-summary');
+    const inspectorEl = document.getElementById('key-matrix-inspector');
+    const inspectorBadge = document.getElementById('key-matrix-inspector-badge');
     const cells = Array.from(document.querySelectorAll<HTMLElement>('.key-led-cell'));
 
     if (pruneBtn && cells.length && pruneBtn.dataset.bound !== '1') {
       pruneBtn.dataset.bound = '1';
       let pruned = false;
-      const origSummary = summaryEl?.textContent || '';
+      const origSummaryHTML = summaryEl?.innerHTML || '';
+      const origInspectorText = inspectorEl?.textContent || '';
       const isZh = (document.documentElement.lang || '').startsWith('zh');
+
+      const setInspectorDefault = () => {
+        if (!inspectorEl || !inspectorBadge) return;
+        inspectorEl.textContent = pruned
+          ? isZh
+            ? '已清洗：18 / 18 真活密钥 · 可直接按 One-API 格式导出'
+            : 'Cleaned: 18 / 18 active keys ready for One-API export'
+          : origInspectorText;
+        inspectorBadge.textContent = pruned ? 'READY' : 'One-API';
+        inspectorBadge.className = pruned
+          ? 'shrink-0 font-semibold text-emerald-600 dark:text-emerald-400'
+          : 'shrink-0 font-semibold text-zinc-500 dark:text-zinc-400';
+      };
+
+      const inspectCell = (cell: HTMLElement) => {
+        if (!inspectorEl || !inspectorBadge) return;
+        const idx = cell.getAttribute('data-key-index') || '01';
+        const suffix = cell.getAttribute('data-key-suffix') || '9a1f';
+        const ms = cell.getAttribute('data-key-ms') || '150';
+        const balance = cell.getAttribute('data-key-balance') || '$0.00';
+        const st = cell.getAttribute('data-key-state') || 'active';
+
+        if (st === 'active') {
+          inspectorEl.textContent = `#${idx} · sk-••••${suffix} · 200 OK · ${ms}ms`;
+          inspectorBadge.textContent = balance;
+          inspectorBadge.className = 'shrink-0 font-semibold text-emerald-600 dark:text-emerald-400';
+        } else if (st === 'quota') {
+          inspectorEl.textContent = isZh
+            ? `#${idx} · sk-••••${suffix} · 余额耗尽 (${ms}ms)`
+            : `#${idx} · sk-••••${suffix} · Quota Exhausted (${ms}ms)`;
+          inspectorBadge.textContent = '$0.00';
+          inspectorBadge.className = 'shrink-0 font-semibold text-amber-600 dark:text-amber-400';
+        } else if (st === 'invalid') {
+          inspectorEl.textContent = isZh
+            ? `#${idx} · sk-••••${suffix} · 401 无效密钥 (${ms}ms)`
+            : `#${idx} · sk-••••${suffix} · 401 Invalid Key (${ms}ms)`;
+          inspectorBadge.textContent = '401';
+          inspectorBadge.className = 'shrink-0 font-semibold text-rose-600 dark:text-[#ff453a]';
+        } else {
+          inspectorEl.textContent = isZh
+            ? `#${idx} · sk-••••${suffix} · 429 触发限流 (${ms}ms)`
+            : `#${idx} · sk-••••${suffix} · 429 Rate Limited (${ms}ms)`;
+          inspectorBadge.textContent = '429';
+          inspectorBadge.className = 'shrink-0 font-semibold text-zinc-600 dark:text-zinc-300';
+        }
+      };
+
+      cells.forEach((cell) => {
+        cell.addEventListener('pointerenter', () => inspectCell(cell));
+        cell.addEventListener('focus', () => inspectCell(cell));
+        cell.addEventListener('click', () => inspectCell(cell));
+      });
+
+      const gridEl = document.getElementById('key-matrix-grid');
+      gridEl?.addEventListener('pointerleave', setInspectorDefault);
+
+      scanBtn?.addEventListener('click', () => {
+        if (inspectorEl && inspectorBadge) {
+          inspectorEl.textContent = isZh
+            ? '正在并发探测 24 把密钥（Rust 异步池）…'
+            : 'Probing 24 keys concurrently in Rust pool…';
+          inspectorBadge.textContent = 'SCAN';
+          inspectorBadge.className = 'shrink-0 font-semibold text-emerald-600 dark:text-emerald-400';
+        }
+        cells.forEach((cell, i) => {
+          window.setTimeout(() => {
+            cell.classList.remove('animate-led-scan');
+            void cell.offsetWidth;
+            cell.classList.add('animate-led-scan');
+          }, i * 24);
+        });
+        window.setTimeout(setInspectorDefault, cells.length * 24 + 420);
+      });
 
       pruneBtn.addEventListener('click', () => {
         pruned = !pruned;
@@ -372,9 +1323,9 @@ const keyCells = [
           const st = cell.getAttribute('data-key-state');
           if (st !== 'active') {
             if (pruned) {
-              cell.classList.add('opacity-15', 'scale-75', 'grayscale');
+              cell.classList.add('opacity-20', 'scale-90', 'grayscale');
             } else {
-              cell.classList.remove('opacity-15', 'scale-75', 'grayscale');
+              cell.classList.remove('opacity-20', 'scale-90', 'grayscale');
             }
           }
         });
@@ -384,11 +1335,144 @@ const keyCells = [
           : pruneBtn.getAttribute('data-prune-label') || 'Prune';
 
         if (summaryEl) {
-          summaryEl.textContent = pruned
-            ? isZh
-              ? '已清洗：18 / 18 有效真活（One-API 格式就绪）'
-              : 'Cleaned: 18 / 18 Active Keys Ready for Export'
-            : origSummary;
+          summaryEl.innerHTML = pruned
+            ? `<span class="inline-flex items-center gap-1.5 text-emerald-700 dark:text-emerald-400"><span class="h-1.5 w-1.5 rounded-full bg-emerald-500"></span><span>${
+                isZh ? '已清洗 · 18 / 18 有效真活' : 'Cleaned · 18 / 18 Active Keys'
+              }</span></span>`
+            : origSummaryHTML;
+        }
+        setInspectorDefault();
+      });
+    }
+
+    // Panel 04: Interactive Wire-Client UA Spoofing & clientRestricted Bypass
+    const uaStage = document.getElementById('wire-client-stage');
+    if (uaStage && uaStage.dataset.bound !== '1') {
+      uaStage.dataset.bound = '1';
+      type UaPreset = {
+        id: string;
+        ua: string;
+        protocol: string;
+        status: string;
+        blocked: boolean;
+        latency: string;
+        note: string;
+      };
+      let presets: UaPreset[] = [];
+      try {
+        presets = JSON.parse(uaStage.getAttribute('data-presets') || '[]');
+      } catch {
+        presets = [];
+      }
+
+      const uaBtns = Array.from(uaStage.querySelectorAll<HTMLButtonElement>('.ua-preset-btn'));
+      const uaHeaderEl = document.getElementById('ua-header-val');
+      const uaProtoEl = document.getElementById('ua-protocol-badge');
+      const uaStatusEl = document.getElementById('ua-status-pill');
+      const uaLatencyEl = document.getElementById('ua-latency-val');
+      const uaNoteEl = document.getElementById('ua-note-bar');
+
+      const uaActive = [
+        'border-zinc-900',
+        'bg-zinc-950',
+        'text-white',
+        'dark:border-white',
+        'dark:bg-white',
+        'dark:text-[#050507]',
+      ];
+      const uaInactive = [
+        'border-black/10',
+        'bg-white/85',
+        'text-zinc-700',
+        'hover:border-black/25',
+        'hover:text-zinc-950',
+        'dark:border-white/10',
+        'dark:bg-white/[0.04]',
+        'dark:text-zinc-300',
+        'dark:hover:border-white/25',
+        'dark:hover:text-white',
+      ];
+
+      uaBtns.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const picked = presets.find((p) => p.id === btn.getAttribute('data-ua-preset'));
+          if (!picked) return;
+
+          uaBtns.forEach((b) => {
+            const on = b === btn;
+            b.setAttribute('aria-selected', on ? 'true' : 'false');
+            b.classList.remove(...(on ? uaInactive : uaActive));
+            b.classList.add(...(on ? uaActive : uaInactive));
+          });
+
+          if (uaHeaderEl) uaHeaderEl.textContent = picked.ua;
+          if (uaProtoEl) uaProtoEl.textContent = picked.protocol;
+          if (uaLatencyEl) uaLatencyEl.textContent = picked.latency;
+          if (uaNoteEl) uaNoteEl.textContent = picked.note;
+          if (uaStatusEl) {
+            uaStatusEl.className = picked.blocked
+              ? 'inline-flex items-center gap-1.5 font-semibold text-rose-600 dark:text-[#ff453a]'
+              : 'inline-flex items-center gap-1.5 font-semibold text-emerald-600 dark:text-emerald-400';
+            const dot = document.createElement('span');
+            dot.className = 'h-1.5 w-1.5 rounded-full bg-current';
+            const txt = document.createElement('span');
+            txt.textContent = picked.status;
+            uaStatusEl.replaceChildren(dot, txt);
+          }
+        });
+      });
+    }
+
+    // Panel 05: Interactive Multimodal Switcher (Image / TTS / Micro-Probes) + TTS Equalizer
+    const mmTabs = Array.from(document.querySelectorAll<HTMLButtonElement>('.mm-tab-btn'));
+    const mmPanes = Array.from(document.querySelectorAll<HTMLElement>('[data-mm-pane]'));
+    if (mmTabs.length && mmTabs[0].dataset.bound !== '1') {
+      mmTabs[0].dataset.bound = '1';
+      mmTabs.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const target = btn.getAttribute('data-mm-tab');
+          mmTabs.forEach((b) => {
+            const on = b === btn;
+            b.setAttribute('aria-selected', on ? 'true' : 'false');
+            b.className = `mm-tab-btn font-mono-tech cursor-pointer rounded-full px-2.5 py-0.5 text-[10.5px] font-medium transition-all ${
+              on
+                ? 'bg-zinc-950 text-white dark:bg-white dark:text-[#050507]'
+                : 'text-zinc-600 hover:text-zinc-950 dark:text-zinc-400 dark:hover:text-white'
+            }`;
+          });
+          mmPanes.forEach((pane) => {
+            if (pane.getAttribute('data-mm-pane') === target) {
+              pane.classList.remove('hidden');
+              pane.classList.add('flex');
+            } else {
+              pane.classList.add('hidden');
+              pane.classList.remove('flex');
+            }
+          });
+        });
+      });
+
+      const ttsBtn = document.getElementById('tts-play-btn');
+      const ttsWave = document.getElementById('tts-waveform');
+      const ttsIcon = document.getElementById('tts-play-icon');
+      let ttsPlaying = false;
+      let ttsStopTimer: number | null = null;
+
+      ttsBtn?.addEventListener('click', () => {
+        ttsPlaying = !ttsPlaying;
+        ttsWave?.classList.toggle('tts-playing', ttsPlaying);
+        if (ttsIcon) {
+          ttsIcon.innerHTML = ttsPlaying
+            ? '<rect x="3.5" y="3" width="3" height="10" rx="0.8"/><rect x="9.5" y="3" width="3" height="10" rx="0.8"/>'
+            : '<path d="M4 3l10 5-10 5V3z" />';
+        }
+        if (ttsStopTimer) window.clearTimeout(ttsStopTimer);
+        if (ttsPlaying) {
+          ttsStopTimer = window.setTimeout(() => {
+            ttsPlaying = false;
+            ttsWave?.classList.remove('tts-playing');
+            if (ttsIcon) ttsIcon.innerHTML = '<path d="M4 3l10 5-10 5V3z" />';
+          }, 4200);
         }
       });
     }

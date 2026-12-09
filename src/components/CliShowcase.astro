@@ -12,7 +12,7 @@ const isZh = locale === 'zh';
 const cliTabs = [
   {
     id: 'strict',
-    label: isZh ? 'CI 防假模型门禁' : 'CI --strict Gate',
+    label: isZh ? 'CI 防假门禁' : 'CI --strict',
     exitCode: 'EXIT 1 · MISMATCH',
     exitTone: 'alert',
     command: `MODELPROBE_KEY="sk-rel-..." modelprobe test https://api.relay.example/v1 \\
@@ -28,7 +28,7 @@ Process exited with code 1`,
   },
   {
     id: 'markdown',
-    label: isZh ? 'Markdown 验真报告' : 'Markdown Report',
+    label: isZh ? 'Markdown 报告' : 'Markdown',
     exitCode: 'EXIT 0 · PASSED',
     exitTone: 'ok',
     command: `modelprobe test https://api.openai.com/v1 "$OPENAI_API_KEY" \\
@@ -41,8 +41,24 @@ Process exited with code 1`,
 Process exited with code 0`,
   },
   {
+    id: 'proxy-custom',
+    label: isZh ? '代理 + 提示词' : 'Proxy & Prompt',
+    exitCode: 'EXIT 0 · PASSED',
+    exitTone: 'ok',
+    command: `MODELPROBE_KEY="sk-rel-..." modelprobe test https://api.relay.example/v1 \\
+  --proxy socks5h://127.0.0.1:7890 --profile custom \\
+  --custom-prompt "Reply with your exact model ID"`,
+    output: `[00.09s] proxy: socks5h://127.0.0.1:7890 (connected · 18ms)
+[00.15s] protocol: openai-chat (non-sk key compatible)
+[00.41s] PASS  deepseek-v4-pro   256ms | 104.2 t/s | cache: 0
+         prompt: "Reply with your exact model ID"
+         reply:  "deepseek-v4-pro"
+
+Process exited with code 0`,
+  },
+  {
     id: 'local',
-    label: isZh ? '本机无鉴权 JSON' : 'Local Ollama JSON',
+    label: isZh ? '本机 JSON' : 'Local JSON',
     exitCode: 'EXIT 0 · JSON',
     exitTone: 'neutral',
     command: `modelprobe test http://127.0.0.1:11434/v1 \\
@@ -59,10 +75,57 @@ Process exited with code 0`,
 }`,
   },
 ];
+
+const clientExports = [
+  {
+    id: 'claude-code',
+    label: 'Claude Code',
+    snippet: `export ANTHROPIC_BASE_URL="https://api.relay.example"
+export ANTHROPIC_AUTH_TOKEN="sk-rel-••••b4c5"
+export ANTHROPIC_MODEL="claude-opus-5-5"`,
+  },
+  {
+    id: 'codex',
+    label: 'Codex',
+    snippet: `export OPENAI_BASE_URL="https://api.relay.example/v1"
+export OPENAI_API_KEY="sk-rel-••••b4c5"
+codex --model gpt-6.2-astra`,
+  },
+  {
+    id: 'cursor',
+    label: 'Cursor',
+    snippet: `{
+  "overrideOpenAIBaseURL": "https://api.relay.example/v1",
+  "apiKey": "sk-rel-••••b4c5",
+  "model": "claude-opus-5-5"
+}`,
+  },
+  {
+    id: 'cherry',
+    label: 'Cherry Studio',
+    snippet: `API Host:  https://api.relay.example/v1#
+API Key:   sk-rel-••••b4c5
+Models:    claude-opus-5-5, gpt-6.2-astra, deepseek-v4-pro`,
+  },
+  {
+    id: 'env',
+    label: '.env',
+    snippet: `OPENAI_BASE_URL=https://api.relay.example/v1
+OPENAI_API_KEY=sk-rel-••••b4c5
+DEFAULT_MODEL=gpt-6.2-astra`,
+  },
+  {
+    id: 'curl',
+    label: 'cURL',
+    snippet: `curl https://api.relay.example/v1/chat/completions \\
+  -H "Authorization: Bearer sk-rel-••••b4c5" \\
+  -d '{"model":"gpt-6.2-astra","messages":[{"role":"user","content":"ping"}]}'`,
+  },
+];
 ---
 
-<section id="cli" class="relative scroll-mt-24 py-28 sm:py-36">
-  <div class="hairline-divider mx-auto mb-28 max-w-6xl"></div>
+<section id="cli" class="relative scroll-mt-24 pt-0 pb-16 sm:pb-20">
+  <div class="hairline-divider mx-auto mb-16 max-w-6xl sm:mb-20"></div>
 
   <div class="mx-auto max-w-6xl px-5 sm:px-8" data-reveal-group>
     <div class="grid items-start gap-12 lg:grid-cols-12 lg:gap-14">
@@ -168,64 +231,166 @@ Process exited with code 0`,
               class="font-mono-tech overflow-x-auto text-xs leading-[1.7] text-zinc-300">{cliTabs[0].output}</pre>
           </div>
         </div>
+
+        <!-- One-Click Mainstream AI Client Config Export Preview -->
+        <div
+          id="client-export-bar"
+          data-exports={JSON.stringify(clientExports)}
+          data-copy-label={t.copyBtn}
+          data-copied-label={t.copiedBtn}
+          class="instrument-panel mt-5 border border-black/[0.08] p-4 sm:p-5 dark:border-white/[0.09]"
+        >
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div class="flex items-center gap-2">
+              <span class="font-mono-tech text-[10.5px] font-semibold tracking-[0.16em] text-zinc-500 uppercase">
+                {isZh ? '验真后一键导出配置' : '1-CLICK CLIENT CONFIG EXPORT'}
+              </span>
+            </div>
+            <button
+              type="button"
+              id="client-export-copy-btn"
+              class="font-mono-tech cursor-pointer rounded-full border border-black/10 bg-black/[0.04] px-2.5 py-0.5 text-[10.5px] font-medium text-zinc-700 transition-colors hover:bg-zinc-950 hover:text-white dark:border-white/12 dark:bg-white/[0.06] dark:text-zinc-300 dark:hover:bg-white dark:hover:text-[#050507]"
+            >
+              {t.copyBtn}
+            </button>
+          </div>
+
+          <div class="mt-3 flex flex-wrap gap-1.5" role="tablist">
+            {
+              clientExports.map((exp, idx) => (
+                <button
+                  type="button"
+                  role="tab"
+                  aria-selected={idx === 0 ? 'true' : 'false'}
+                  data-export-tab={exp.id}
+                  class:list={[
+                    'export-tab-btn font-mono-tech cursor-pointer rounded-full border px-2.5 py-1 text-[11px] font-medium transition-all focus:outline-none',
+                    idx === 0
+                      ? 'border-zinc-900 bg-zinc-950 text-white dark:border-white dark:bg-white dark:text-[#050507]'
+                      : 'border-black/10 bg-white/80 text-zinc-600 hover:border-black/25 hover:text-zinc-950 dark:border-white/10 dark:bg-white/[0.04] dark:text-zinc-400 dark:hover:border-white/25 dark:hover:text-white',
+                  ]}
+                >
+                  {exp.label}
+                </button>
+              ))
+            }
+          </div>
+
+          <pre
+            id="client-export-code"
+            class="font-mono-tech mt-3 overflow-x-auto rounded-xl border border-black/[0.07] bg-[#f4f5f8] p-3.5 text-[11.5px] leading-relaxed text-zinc-800 dark:border-white/[0.08] dark:bg-[#08090d] dark:text-zinc-300">{clientExports[0].snippet}</pre>
+        </div>
       </div>
     </div>
   </div>
 </section>
 
 <script define:vars={{ cliTabs }}>
-  const theater = document.getElementById('cli-theater');
-  if (theater) {
-    const cmdDisplay = document.getElementById('cli-cmd-display');
-    const outDisplay = document.getElementById('cli-out-display');
-    const exitPill = document.getElementById('cli-exit-pill');
-    const copyBtn = document.getElementById('cli-copy-btn');
-    const copyText = document.getElementById('cli-copy-text');
-    const copyLabel = theater.getAttribute('data-copy-label') || 'Copy';
-    const copiedLabel = theater.getAttribute('data-copied-label') || 'Copied';
+  const initCliSection = () => {
+    const theater = document.getElementById('cli-theater');
+    if (theater && theater.dataset.bound !== '1') {
+      theater.dataset.bound = '1';
+      const cmdDisplay = document.getElementById('cli-cmd-display');
+      const outDisplay = document.getElementById('cli-out-display');
+      const exitPill = document.getElementById('cli-exit-pill');
+      const copyBtn = document.getElementById('cli-copy-btn');
+      const copyText = document.getElementById('cli-copy-text');
+      const copyLabel = theater.getAttribute('data-copy-label') || 'Copy';
+      const copiedLabel = theater.getAttribute('data-copied-label') || 'Copied';
 
-    let activeTab = cliTabs[0];
+      let activeTab = cliTabs[0];
 
-    const toneCls = {
-      alert: 'font-mono-tech text-[11px] font-semibold text-[#ff453a]',
-      ok: 'font-mono-tech text-[11px] font-semibold text-emerald-400',
-      neutral: 'font-mono-tech text-[11px] font-semibold text-zinc-300',
-    };
+      const toneCls = {
+        alert: 'font-mono-tech text-[11px] font-semibold text-[#ff453a]',
+        ok: 'font-mono-tech text-[11px] font-semibold text-emerald-400',
+        neutral: 'font-mono-tech text-[11px] font-semibold text-zinc-300',
+      };
 
-    const tabBtns = theater.querySelectorAll('.cli-tab-btn');
-    tabBtns.forEach((btn) => {
-      btn.addEventListener('click', () => {
-        const found = cliTabs.find((x) => x.id === btn.getAttribute('data-cli-tab'));
-        if (!found) return;
-        activeTab = found;
-        if (cmdDisplay) cmdDisplay.textContent = found.command;
-        if (outDisplay) outDisplay.textContent = found.output;
-        if (exitPill) {
-          exitPill.textContent = found.exitCode;
-          exitPill.className = toneCls[found.exitTone] || toneCls.neutral;
-        }
-        tabBtns.forEach((b) => {
-          const on = b === btn;
-          b.setAttribute('aria-selected', on ? 'true' : 'false');
-          b.className = `cli-tab-btn cursor-pointer rounded-full px-3 py-1 text-xs font-medium transition-all ${
-            on ? 'bg-white text-[#050507]' : 'text-zinc-400 hover:text-white'
-          }`;
+      const tabBtns = theater.querySelectorAll('.cli-tab-btn');
+      tabBtns.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const found = cliTabs.find((x) => x.id === btn.getAttribute('data-cli-tab'));
+          if (!found) return;
+          activeTab = found;
+          if (cmdDisplay) cmdDisplay.textContent = found.command;
+          if (outDisplay) outDisplay.textContent = found.output;
+          if (exitPill) {
+            exitPill.textContent = found.exitCode;
+            exitPill.className = toneCls[found.exitTone] || toneCls.neutral;
+          }
+          tabBtns.forEach((b) => {
+            const on = b === btn;
+            b.setAttribute('aria-selected', on ? 'true' : 'false');
+            b.className = `cli-tab-btn cursor-pointer rounded-full px-3 py-1 text-xs font-medium transition-all ${
+              on ? 'bg-white text-[#050507]' : 'text-zinc-400 hover:text-white'
+            }`;
+          });
         });
       });
-    });
 
-    if (copyBtn && copyText) {
-      copyBtn.addEventListener('click', async () => {
+      if (copyBtn && copyText) {
+        copyBtn.addEventListener('click', async () => {
+          try {
+            await navigator.clipboard.writeText(activeTab.command);
+            copyText.textContent = copiedLabel;
+            setTimeout(() => {
+              copyText.textContent = copyLabel;
+            }, 1800);
+          } catch {
+            // ignore
+          }
+        });
+      }
+    }
+
+    const exportBar = document.getElementById('client-export-bar');
+    if (exportBar && exportBar.dataset.bound !== '1') {
+      exportBar.dataset.bound = '1';
+      let exportsList = [];
+      try {
+        exportsList = JSON.parse(exportBar.getAttribute('data-exports') || '[]');
+      } catch {
+        exportsList = [];
+      }
+      const codeEl = document.getElementById('client-export-code');
+      const copyBtn = document.getElementById('client-export-copy-btn');
+      const copyLabel = exportBar.getAttribute('data-copy-label') || 'Copy';
+      const copiedLabel = exportBar.getAttribute('data-copied-label') || 'Copied';
+      let activeSnippet = exportsList[0]?.snippet || '';
+
+      const expBtns = exportBar.querySelectorAll('.export-tab-btn');
+      expBtns.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const picked = exportsList.find((e) => e.id === btn.getAttribute('data-export-tab'));
+          if (!picked) return;
+          activeSnippet = picked.snippet;
+          if (codeEl) codeEl.textContent = picked.snippet;
+          expBtns.forEach((b) => {
+            const on = b === btn;
+            b.setAttribute('aria-selected', on ? 'true' : 'false');
+            b.className = `export-tab-btn font-mono-tech cursor-pointer rounded-full border px-2.5 py-1 text-[11px] font-medium transition-all focus:outline-none ${
+              on
+                ? 'border-zinc-900 bg-zinc-950 text-white dark:border-white dark:bg-white dark:text-[#050507]'
+                : 'border-black/10 bg-white/80 text-zinc-600 hover:border-black/25 hover:text-zinc-950 dark:border-white/10 dark:bg-white/[0.04] dark:text-zinc-400 dark:hover:border-white/25 dark:hover:text-white'
+            }`;
+          });
+        });
+      });
+
+      copyBtn?.addEventListener('click', async () => {
         try {
-          await navigator.clipboard.writeText(activeTab.command);
-          copyText.textContent = copiedLabel;
+          await navigator.clipboard.writeText(activeSnippet);
+          copyBtn.textContent = copiedLabel;
           setTimeout(() => {
-            copyText.textContent = copyLabel;
+            copyBtn.textContent = copyLabel;
           }, 1800);
         } catch {
           // ignore
         }
       });
     }
-  }
+  };
+
+  document.addEventListener('astro:page-load', initCliSection);
+  initCliSection();
 </script>

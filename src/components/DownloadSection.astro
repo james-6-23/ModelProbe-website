@@ -13,8 +13,8 @@ const release = await getLatestRelease();
 const buildCmd = `git clone ${GITHUB_REPO}.git && cd ModelProbe && pnpm install && pnpm app:build`;
 ---
 
-<section id="download" class="relative scroll-mt-24 py-28 sm:py-36">
-  <div class="hairline-divider mx-auto mb-28 max-w-6xl"></div>
+<section id="download" class="relative scroll-mt-24 pt-0 pb-20 sm:pb-24">
+  <div class="hairline-divider mx-auto mb-16 max-w-6xl sm:mb-20"></div>
 
   <div class="mx-auto max-w-5xl px-5 sm:px-8" data-reveal-group>
     <!-- Centered Hardware Icon + Synced Release Header -->
@@ -40,7 +40,7 @@ const buildCmd = `git clone ${GITHUB_REPO}.git && cd ModelProbe && pnpm install 
           {release.tag}
         </span>
         <span class="text-zinc-300 dark:text-zinc-700">·</span>
-        <span class="font-mono-tech">MIT · SHA256 Verified</span>
+        <span class="font-mono-tech">MIT · Minisign Auto-Update · SHA256</span>
       </div>
 
       <h2 class="text-titanium mt-4 text-3xl font-bold tracking-[-0.04em] sm:text-5xl">
@@ -288,6 +288,27 @@ const buildCmd = `git clone ${GITHUB_REPO}.git && cd ModelProbe && pnpm install 
           </a>
         </div>
       </div>
+
+      <!-- Compact macOS Ad-hoc Gatekeeper & In-App Updater Note -->
+      <div class="flex flex-col justify-between gap-2 border-t border-black/[0.06] bg-white/70 px-6 py-3 text-[11px] text-zinc-500 sm:flex-row sm:items-center sm:px-8 dark:border-white/[0.06] dark:bg-[#06070a] dark:text-zinc-400">
+        <span>
+          {
+            isZh
+              ? 'macOS 首次启动若提示无法打开（开源 Ad-hoc 签名），执行一次放行命令即可；安装后支持应用内 Minisign 一键热更新。'
+              : 'macOS Ad-hoc build: run once if Gatekeeper prompts on first launch. In-app Minisign auto-updates supported.'
+          }
+        </span>
+        <button
+          type="button"
+          id="copy-xattr-cmd"
+          data-cmd="sudo xattr -rd com.apple.quarantine /Applications/ModelProbe.app"
+          data-copy-text={isZh ? '复制放行命令' : 'Copy xattr cmd'}
+          data-copied-text={isZh ? '已复制 ✓' : 'Copied ✓'}
+          class="font-mono-tech shrink-0 cursor-pointer self-start rounded-md border border-black/[0.08] bg-[#f4f5f8] px-2.5 py-1 text-[10.5px] font-medium text-zinc-700 transition-colors hover:bg-zinc-950 hover:text-white sm:self-auto dark:border-white/10 dark:bg-white/[0.05] dark:text-zinc-300 dark:hover:bg-white dark:hover:text-[#050507]"
+        >
+          {isZh ? '复制放行命令' : 'Copy xattr cmd'}
+        </button>
+      </div>
     </div>
   </div>
 </section>
@@ -331,20 +352,22 @@ const buildCmd = `git clone ${GITHUB_REPO}.git && cd ModelProbe && pnpm install 
     document.querySelector(`[data-dl-current-dot="${detected}"]`)?.classList.remove('hidden');
 
     const copyBtn = document.getElementById('copy-build-cmd');
-    if (copyBtn) {
-      copyBtn.addEventListener('click', async () => {
-        const cmd = copyBtn.getAttribute('data-cmd') || '';
+    const copyXattrBtn = document.getElementById('copy-xattr-cmd');
+    [copyBtn, copyXattrBtn].forEach((btn) => {
+      if (!btn) return;
+      btn.addEventListener('click', async () => {
+        const cmd = btn.getAttribute('data-cmd') || '';
         try {
           await navigator.clipboard.writeText(cmd);
-          copyBtn.textContent = copyBtn.getAttribute('data-copied-text') || 'Copied ✓';
+          btn.textContent = btn.getAttribute('data-copied-text') || 'Copied ✓';
           setTimeout(() => {
-            copyBtn.textContent = copyBtn.getAttribute('data-copy-text') || 'Copy';
+            btn.textContent = btn.getAttribute('data-copy-text') || 'Copy';
           }, 1800);
         } catch {
           // ignore
         }
       });
-    }
+    });
 
     const initialTag = matrix.getAttribute('data-initial-tag') || 'v0.1.1';
     const initialVer = initialTag.replace(/^v/i, '');
