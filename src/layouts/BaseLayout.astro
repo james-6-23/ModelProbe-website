@@ -21,7 +21,7 @@ const canonicalPath = locale === 'zh' ? '/' : '/en/';
     <meta name="description" content={copy.metaDesc} />
     <meta id="meta-theme-color" name="theme-color" content="#050507" />
 
-    <!-- Zero-FOUC Theme Initialization (follows saved choice or OS preference) -->
+    <!-- Zero-FOUC Theme & Scroll Restoration Initialization -->
     <script is:inline>
       (function () {
         try {
@@ -31,6 +31,18 @@ const canonicalPath = locale === 'zh' ? '/' : '/en/';
           document.documentElement.classList.toggle('dark', isDark);
           var meta = document.getElementById('meta-theme-color');
           if (meta) meta.setAttribute('content', isDark ? '#050507' : '#f5f6f8');
+
+          // Prevent browser from fighting our language-switch scroll restore
+          var rawScroll = sessionStorage.getItem('modelprobe-lang-scroll');
+          if (rawScroll) {
+            var parsed = JSON.parse(rawScroll);
+            if (parsed && Date.now() - parsed.ts < 8000) {
+              if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
+              document.documentElement.dataset.restoringScroll = '1';
+            } else {
+              sessionStorage.removeItem('modelprobe-lang-scroll');
+            }
+          }
         } catch (e) {
           document.documentElement.classList.add('dark');
         }

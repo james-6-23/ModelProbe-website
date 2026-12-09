@@ -4,8 +4,83 @@ import Lenis from 'lenis';
 
 gsap.registerPlugin(ScrollTrigger);
 
+const LANG_SCROLL_KEY = 'modelprobe-lang-scroll';
+const ANCHOR_SECTIONS = ['workbench', 'pipeline', 'engineering', 'cli', 'download'];
+
+function captureScrollForLangSwitch() {
+  try {
+    const scrollY = window.scrollY;
+    let sectionId: string | null = null;
+    let offsetInSection = 0;
+
+    for (const id of ANCHOR_SECTIONS) {
+      const el = document.getElementById(id);
+      if (!el) continue;
+      const rect = el.getBoundingClientRect();
+      // Pick the last section whose top is above or near upper third of viewport
+      if (rect.top <= window.innerHeight * 0.45) {
+        sectionId = id;
+        offsetInSection = -rect.top;
+      }
+    }
+
+    sessionStorage.setItem(
+      LANG_SCROLL_KEY,
+      JSON.stringify({
+        y: scrollY,
+        sectionId,
+        offsetInSection,
+        ts: Date.now(),
+      }),
+    );
+  } catch {
+    // ignore storage errors
+  }
+}
+
+function consumeRestoredScrollY(): number | null {
+  try {
+    const raw = sessionStorage.getItem(LANG_SCROLL_KEY);
+    if (!raw) return null;
+    sessionStorage.removeItem(LANG_SCROLL_KEY);
+    delete document.documentElement.dataset.restoringScroll;
+
+    const data = JSON.parse(raw) as {
+      y?: number;
+      sectionId?: string | null;
+      offsetInSection?: number;
+      ts?: number;
+    };
+    if (!data || !data.ts || Date.now() - data.ts > 8000) return null;
+
+    let targetY = typeof data.y === 'number' ? data.y : 0;
+    if (data.sectionId) {
+      const targetEl = document.getElementById(data.sectionId);
+      if (targetEl) {
+        const elTop = targetEl.getBoundingClientRect().top + window.scrollY;
+        targetY = Math.max(0, elTop + (data.offsetInSection || 0));
+      }
+    }
+    const maxScroll = Math.max(0, document.documentElement.scrollHeight - window.innerHeight);
+    return Math.min(targetY, maxScroll);
+  } catch {
+    return null;
+  }
+}
+
 export function initMotion() {
   const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  // 0. Bind language switchers to persist exact scroll position across / <-> /en/
+  document.querySelectorAll<HTMLAnchorElement>('[data-lang-switch]').forEach((link) => {
+    link.addEventListener('click', captureScrollForLangSwitch);
+  });
+
+  // Restore scroll immediately before Lenis & ScrollTrigger initialize
+  const restoredY = consumeRestoredScrollY();
+  if (restoredY !== null) {
+    window.scrollTo({ top: restoredY, behavior: 'instant' });
+  }
 
   // 1. Butter-smooth Lenis inertial scrolling synced to GSAP ticker
   let lenis: Lenis | null = null;
@@ -16,6 +91,10 @@ export function initMotion() {
       smoothWheel: true,
       touchMultiplier: 1.5,
     });
+
+    if (restoredY !== null) {
+      lenis.scrollTo(restoredY, { immediate: true, force: true });
+    }
 
     lenis.on('scroll', ScrollTrigger.update);
     gsap.ticker.add((time) => {
@@ -129,41 +208,44 @@ export function initMotion() {
   }
 
   // 6. Choreographed GSAP ScrollTrigger Animations
+  const skipTopEntrance = restoredY !== null && restoredY > 120;
   const mm = gsap.matchMedia();
   mm.add('(prefers-reduced-motion: no-preference)', () => {
-    // Hero masked editorial headline entrance
-    const heroTl = gsap.timeline({ defaults: { ease: 'expo.out' } });
+    // Hero masked editorial headline entrance (skip when restoring scrolled position after language switch)
+    if (!skipTopEntrance) {
+      const heroTl = gsap.timeline({ defaults: { ease: 'expo.out' } });
 
-    heroTl
-      .from('[data-hero-fade]', {
-        y: 16,
-        opacity: 0,
-        duration: 0.85,
-        stagger: 0.06,
-      })
-      .from(
-        '[data-hero-line]',
-        {
-          yPercent: 110,
-          rotateZ: 1.2,
-          duration: 1.05,
-          stagger: 0.1,
-        },
-        '-=0.65',
-      )
-      .from(
-        '[data-workbench-shell]',
-        {
-          y: 64,
+      heroTl
+        .from('[data-hero-fade]', {
+          y: 16,
           opacity: 0,
-          rotateX: 10,
-          scale: 0.94,
-          transformOrigin: '50% 0%',
-          duration: 1.3,
-          ease: 'power4.out',
-        },
-        '-=0.72',
-      );
+          duration: 0.85,
+          stagger: 0.06,
+        })
+        .from(
+          '[data-hero-line]',
+          {
+            yPercent: 110,
+            rotateZ: 1.2,
+            duration: 1.05,
+            stagger: 0.1,
+          },
+          '-=0.65',
+        )
+        .from(
+          '[data-workbench-shell]',
+          {
+            y: 64,
+            opacity: 0,
+            rotateX: 10,
+            scale: 0.94,
+            transformOrigin: '50% 0%',
+            duration: 1.3,
+            ease: 'power4.out',
+          },
+          '-=0.72',
+        );
+    }
 
     // Scroll-scrubbed 3D flattening of the macOS Hardware Stage
     const workbench = document.querySelector<HTMLElement>('[data-workbench-shell]');
@@ -263,6 +345,10 @@ export function initMotion() {
     document.querySelectorAll<HTMLElement>('[data-reveal-group]').forEach((group) => {
       const items = group.querySelectorAll<HTMLElement>('[data-reveal-item]');
       if (!items.length) return;
+      // If user restored scroll past or into this group during a language switch, leave it visible immediately
+      if (restoredY !== null && group.getBoundingClientRect().top < window.innerHeight * 0.92) {
+        return;
+      }
       gsap.from(items, {
         y: 28,
         opacity: 0,
@@ -276,5 +362,13 @@ export function initMotion() {
         },
       });
     });
+
+    if (restoredY !== null) {
+      requestAnimationFrame(() => {
+        window.scrollTo({ top: restoredY, behavior: 'instant' });
+        lenis?.scrollTo(restoredY, { immediate: true, force: true });
+        ScrollTrigger.refresh();
+      });
+    }
   });
 }
