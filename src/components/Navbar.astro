@@ -108,6 +108,7 @@ const release = await getLatestRelease();
       <a
         href={t.langHref}
         data-lang-switch
+        data-astro-prefetch="load"
         class="font-mono-tech text-xs text-zinc-600 transition-colors hover:text-zinc-950 dark:text-zinc-400 dark:hover:text-white"
         aria-label={isZh ? 'Switch to English' : '切换为中文'}
       >
@@ -142,8 +143,10 @@ const release = await getLatestRelease();
 </header>
 
 <script>
-  const btn = document.getElementById('theme-toggle-btn');
-  if (btn) {
+  document.addEventListener('astro:page-load', () => {
+    const btn = document.getElementById('theme-toggle-btn');
+    if (!btn || btn.dataset.bound === '1') return;
+    btn.dataset.bound = '1';
     btn.addEventListener('click', () => {
       const html = document.documentElement;
       const nextDark = !html.classList.contains('dark');
@@ -157,5 +160,5 @@ const release = await getLatestRelease();
       if (meta) meta.setAttribute('content', nextDark ? '#050507' : '#f5f6f8');
       window.dispatchEvent(new CustomEvent('modelprobe:theme', { detail: { dark: nextDark } }));
     });
-  }
+  });
 </script>

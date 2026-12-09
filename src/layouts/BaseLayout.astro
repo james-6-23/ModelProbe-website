@@ -1,5 +1,6 @@
 ---
 import '../styles/global.css';
+import { ClientRouter } from 'astro:transitions';
 import { UI_COPY, GITHUB_REPO, type Locale } from '../data/site';
 
 interface Props {
@@ -20,31 +21,105 @@ const canonicalPath = locale === 'zh' ? '/' : '/en/';
     <title>{copy.metaTitle}</title>
     <meta name="description" content={copy.metaDesc} />
     <meta id="meta-theme-color" name="theme-color" content="#050507" />
+    <ClientRouter />
 
-    <!-- Zero-FOUC Theme & Scroll Restoration Initialization -->
+    <!-- Zero-FOUC Theme & Pre-Paint ViewTransition Scroll Lock -->
     <script is:inline>
       (function () {
-        try {
-          var saved = localStorage.getItem('modelprobe-theme');
-          var prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
-          var isDark = saved ? saved === 'dark' : prefersDark;
-          document.documentElement.classList.toggle('dark', isDark);
-          var meta = document.getElementById('meta-theme-color');
-          if (meta) meta.setAttribute('content', isDark ? '#050507' : '#f5f6f8');
+        var ANCHORS = ['workbench', 'pipeline', 'engineering', 'cli', 'download'];
 
-          // Prevent browser from fighting our language-switch scroll restore
-          var rawScroll = sessionStorage.getItem('modelprobe-lang-scroll');
-          if (rawScroll) {
-            var parsed = JSON.parse(rawScroll);
-            if (parsed && Date.now() - parsed.ts < 8000) {
-              if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
-              document.documentElement.dataset.restoringScroll = '1';
-            } else {
-              sessionStorage.removeItem('modelprobe-lang-scroll');
-            }
+        function applyTheme() {
+          try {
+            var saved = localStorage.getItem('modelprobe-theme');
+            var prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+            var isDark = saved ? saved === 'dark' : prefersDark;
+            document.documentElement.classList.toggle('dark', isDark);
+            var meta = document.getElementById('meta-theme-color');
+            if (meta) meta.setAttribute('content', isDark ? '#050507' : '#f5f6f8');
+          } catch (e) {
+            document.documentElement.classList.add('dark');
           }
-        } catch (e) {
-          document.documentElement.classList.add('dark');
+        }
+
+        applyTheme();
+
+        if (!window.__mpRouterBound) {
+          window.__mpRouterBound = true;
+
+          // Capture exact anchor section & relative offset before View Transition swaps DOM
+          document.addEventListener('astro:before-preparation', function (ev) {
+            try {
+              var toPath = ev.to && ev.to.pathname ? ev.to.pathname : '';
+              var fromPath = window.location.pathname;
+              var isLangSwap =
+                (fromPath === '/' && (toPath === '/en/' || toPath === '/en')) ||
+                ((fromPath === '/en/' || fromPath === '/en') && toPath === '/');
+              if (!isLangSwap) return;
+
+              var sectionId = null;
+              var offsetInSection = 0;
+              for (var i = 0; i < ANCHORS.length; i++) {
+                var el = document.getElementById(ANCHORS[i]);
+                if (!el) continue;
+                var rect = el.getBoundingClientRect();
+                if (rect.top <= window.innerHeight * 0.45) {
+                  sectionId = ANCHORS[i];
+                  offsetInSection = -rect.top;
+                }
+              }
+
+              window.__mpPendingLangScroll = {
+                y: window.scrollY,
+                sectionId: sectionId,
+                offsetInSection: offsetInSection,
+                ts: Date.now(),
+              };
+            } catch (e) {}
+          });
+
+          // Lock dark/light class on the incoming document BEFORE swap to eliminate any theme recalc
+          document.addEventListener('astro:before-swap', function (ev) {
+            try {
+              var saved = localStorage.getItem('modelprobe-theme');
+              var prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+              var isDark = saved ? saved === 'dark' : prefersDark;
+              ev.newDocument.documentElement.classList.toggle('dark', isDark);
+            } catch (e) {}
+          });
+
+          // Synchronously restore theme, navbar state, and exact scroll BEFORE the browser paints the new frame!
+          document.addEventListener('astro:after-swap', function () {
+            applyTheme();
+            var pending = window.__mpPendingLangScroll;
+            if (!pending || Date.now() - pending.ts > 8000) return;
+
+            var targetY = typeof pending.y === 'number' ? pending.y : 0;
+            if (pending.sectionId) {
+              var targetEl = document.getElementById(pending.sectionId);
+              if (targetEl) {
+                var elTop = targetEl.getBoundingClientRect().top + window.scrollY;
+                targetY = Math.max(0, elTop + (pending.offsetInSection || 0));
+              }
+            }
+            var maxScroll = Math.max(0, document.documentElement.scrollHeight - window.innerHeight);
+            targetY = Math.min(targetY, maxScroll);
+
+            window.__mpRestoredScrollY = targetY;
+            window.scrollTo({ top: targetY, behavior: 'instant' });
+
+            // Sync navbar immediately before paint so it doesn't flash transparent
+            var nav = document.getElementById('site-navbar');
+            if (nav && targetY > 24) {
+              nav.classList.add(
+                'bg-[#f5f6f8]/82',
+                'dark:bg-[#050507]/80',
+                'border-black/[0.07]',
+                'dark:border-white/[0.08]',
+                'backdrop-blur-2xl',
+              );
+              nav.classList.remove('border-transparent', 'bg-transparent');
+            }
+          });
         }
       })();
     </script>
@@ -115,12 +190,9 @@ const canonicalPath = locale === 'zh' ? '/' : '/en/';
     </div>
 
     <script>
-      import { initMotion } from '../scripts/motion';
-      if (document.readyState === 'loading') {
-        document.addEventListener('DOMContentLoaded', initMotion, { once: true });
-      } else {
-        initMotion();
-      }
+      import { initMotion, cleanupMotion } from '../scripts/motion';
+      document.addEventListener('astro:before-swap', cleanupMotion);
+      document.addEventListener('astro:page-load', initMotion);
     </script>
   </body>
 </html>

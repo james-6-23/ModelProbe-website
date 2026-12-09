@@ -128,9 +128,16 @@ const release = await getLatestRelease();
 </section>
 
 <script>
-  // Dual-Theme Precision Optical Dot-Matrix & Diagnostic Heartbeat Oscilloscope
-  const canvas = document.getElementById('hero-signal-canvas') as HTMLCanvasElement | null;
-  if (canvas) {
+  let heroCleanup: (() => void) | null = null;
+
+  const initHeroCanvas = () => {
+    if (heroCleanup) {
+      heroCleanup();
+      heroCleanup = null;
+    }
+
+    const canvas = document.getElementById('hero-signal-canvas') as HTMLCanvasElement | null;
+    if (!canvas) return;
     const ctx = canvas.getContext('2d');
     const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     let w = 0;
@@ -151,17 +158,15 @@ const release = await getLatestRelease();
       if (ctx) ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     };
 
+    const onPointer = (e: PointerEvent) => {
+      const rect = canvas.getBoundingClientRect();
+      ptrX = e.clientX - rect.left;
+      ptrY = e.clientY - rect.top;
+    };
+
     resize();
     window.addEventListener('resize', resize, { passive: true });
-    window.addEventListener(
-      'pointermove',
-      (e) => {
-        const rect = canvas.getBoundingClientRect();
-        ptrX = e.clientX - rect.left;
-        ptrY = e.clientY - rect.top;
-      },
-      { passive: true },
-    );
+    window.addEventListener('pointermove', onPointer, { passive: true });
 
     const probeWave = (u: number) => {
       const dip = -0.18 * Math.exp(-Math.pow((u + 0.34) / 0.12, 2));
@@ -180,7 +185,6 @@ const release = await getLatestRelease();
       const baseAlpha = isDark ? 0.14 : 0.12;
       const boostAlpha = isDark ? 0.32 : 0.26;
 
-      // 1. Architectural Dot Matrix
       const gap = 38;
       const cols = Math.ceil(w / gap);
       const rows = Math.ceil(h / gap);
@@ -205,7 +209,6 @@ const release = await getLatestRelease();
         }
       }
 
-      // 2. Oscilloscope Pulse Trace
       const baseY = h * 0.58;
       const sweepSpan = w * 1.15;
       const pulseCenter = ((t * 165) % sweepSpan) - w * 0.08;
@@ -228,7 +231,6 @@ const release = await getLatestRelease();
       ctx.lineWidth = 1.25;
       ctx.stroke();
 
-      // Secondary precision echo trace
       ctx.beginPath();
       for (let x = 0; x <= w; x += 4) {
         const u = (x - (pulseCenter - 36)) / 135;
@@ -240,7 +242,6 @@ const release = await getLatestRelease();
       ctx.lineWidth = 1;
       ctx.stroke();
 
-      // Leading tip dot
       const tipX = pulseCenter + 85;
       if (tipX > 40 && tipX < w - 40) {
         const tipGlow = ctx.createRadialGradient(tipX, baseY, 0, tipX, baseY, 18);
@@ -263,13 +264,15 @@ const release = await getLatestRelease();
       }
     };
 
-    draw();
-    window.addEventListener('modelprobe:theme', () => {
+    const onTheme = () => {
       if (prefersReduced || !visible) draw();
-    });
+    };
+    window.addEventListener('modelprobe:theme', onTheme);
+    draw();
 
+    let io: IntersectionObserver | null = null;
     if (!prefersReduced) {
-      const io = new IntersectionObserver(
+      io = new IntersectionObserver(
         (entries) => {
           visible = Boolean(entries[0]?.isIntersecting);
           if (visible) {
@@ -283,5 +286,21 @@ const release = await getLatestRelease();
       );
       io.observe(canvas);
     }
-  }
+
+    heroCleanup = () => {
+      cancelAnimationFrame(rafId);
+      io?.disconnect();
+      window.removeEventListener('resize', resize);
+      window.removeEventListener('pointermove', onPointer);
+      window.removeEventListener('modelprobe:theme', onTheme);
+    };
+  };
+
+  document.addEventListener('astro:before-swap', () => {
+    if (heroCleanup) {
+      heroCleanup();
+      heroCleanup = null;
+    }
+  });
+  document.addEventListener('astro:page-load', initHeroCanvas);
 </script>

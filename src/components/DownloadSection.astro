@@ -293,8 +293,11 @@ const buildCmd = `git clone ${GITHUB_REPO}.git && cd ModelProbe && pnpm install 
 </section>
 
 <script>
-  const matrix = document.getElementById('release-matrix');
-  if (matrix) {
+  document.addEventListener('astro:page-load', () => {
+    const matrix = document.getElementById('release-matrix');
+    if (!matrix || matrix.dataset.bound === '1') return;
+    matrix.dataset.bound = '1';
+
     const tabBtns = document.querySelectorAll<HTMLButtonElement>('.dl-tab-btn');
     const panels = matrix.querySelectorAll<HTMLElement>('[data-dl-panel]');
 
@@ -322,13 +325,11 @@ const buildCmd = `git clone ${GITHUB_REPO}.git && cd ModelProbe && pnpm install 
       });
     });
 
-    // Auto-select visitor's current OS & show green dot indicator
     const ua = navigator.userAgent.toLowerCase();
     const detected = ua.includes('win') ? 'windows' : ua.includes('linux') ? 'linux' : 'macos';
     selectPlatform(detected);
     document.querySelector(`[data-dl-current-dot="${detected}"]`)?.classList.remove('hidden');
 
-    // One-click copy build command
     const copyBtn = document.getElementById('copy-build-cmd');
     if (copyBtn) {
       copyBtn.addEventListener('click', async () => {
@@ -345,7 +346,6 @@ const buildCmd = `git clone ${GITHUB_REPO}.git && cd ModelProbe && pnpm install 
       });
     }
 
-    // Live GitHub Releases Sync (keeps version & download links fresh even between website rebuilds)
     const initialTag = matrix.getAttribute('data-initial-tag') || 'v0.1.1';
     const initialVer = initialTag.replace(/^v/i, '');
     const cacheKey = 'modelprobe-latest-release-v1';
@@ -414,8 +414,8 @@ const buildCmd = `git clone ${GITHUB_REPO}.git && cd ModelProbe && pnpm install 
         sessionStorage.setItem(cacheKey, JSON.stringify({ ts: Date.now(), tag: data.tag_name, assets }));
         applyLiveRelease(data.tag_name, assets);
       } catch {
-        // graceful fallback to build-time release data
+        // graceful fallback
       }
     })();
-  }
+  });
 </script>

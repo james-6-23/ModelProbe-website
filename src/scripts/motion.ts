@@ -4,80 +4,41 @@ import Lenis from 'lenis';
 
 gsap.registerPlugin(ScrollTrigger);
 
-const LANG_SCROLL_KEY = 'modelprobe-lang-scroll';
-const ANCHOR_SECTIONS = ['workbench', 'pipeline', 'engineering', 'cli', 'download'];
-
-function captureScrollForLangSwitch() {
-  try {
-    const scrollY = window.scrollY;
-    let sectionId: string | null = null;
-    let offsetInSection = 0;
-
-    for (const id of ANCHOR_SECTIONS) {
-      const el = document.getElementById(id);
-      if (!el) continue;
-      const rect = el.getBoundingClientRect();
-      // Pick the last section whose top is above or near upper third of viewport
-      if (rect.top <= window.innerHeight * 0.45) {
-        sectionId = id;
-        offsetInSection = -rect.top;
-      }
-    }
-
-    sessionStorage.setItem(
-      LANG_SCROLL_KEY,
-      JSON.stringify({
-        y: scrollY,
-        sectionId,
-        offsetInSection,
-        ts: Date.now(),
-      }),
-    );
-  } catch {
-    // ignore storage errors
+declare global {
+  interface Window {
+    __mpPendingLangScroll?: {
+      y: number;
+      sectionId: string | null;
+      offsetInSection: number;
+      ts: number;
+    };
+    __mpRestoredScrollY?: number;
   }
 }
 
-function consumeRestoredScrollY(): number | null {
-  try {
-    const raw = sessionStorage.getItem(LANG_SCROLL_KEY);
-    if (!raw) return null;
-    sessionStorage.removeItem(LANG_SCROLL_KEY);
-    delete document.documentElement.dataset.restoringScroll;
+let activeCleanup: (() => void) | null = null;
 
-    const data = JSON.parse(raw) as {
-      y?: number;
-      sectionId?: string | null;
-      offsetInSection?: number;
-      ts?: number;
-    };
-    if (!data || !data.ts || Date.now() - data.ts > 8000) return null;
-
-    let targetY = typeof data.y === 'number' ? data.y : 0;
-    if (data.sectionId) {
-      const targetEl = document.getElementById(data.sectionId);
-      if (targetEl) {
-        const elTop = targetEl.getBoundingClientRect().top + window.scrollY;
-        targetY = Math.max(0, elTop + (data.offsetInSection || 0));
-      }
-    }
-    const maxScroll = Math.max(0, document.documentElement.scrollHeight - window.innerHeight);
-    return Math.min(targetY, maxScroll);
-  } catch {
-    return null;
+export function cleanupMotion() {
+  if (activeCleanup) {
+    activeCleanup();
+    activeCleanup = null;
   }
 }
 
 export function initMotion() {
+  cleanupMotion();
+
   const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const cleanups: Array<() => void> = [];
 
-  // 0. Bind language switchers to persist exact scroll position across / <-> /en/
-  document.querySelectorAll<HTMLAnchorElement>('[data-lang-switch]').forEach((link) => {
-    link.addEventListener('click', captureScrollForLangSwitch);
-  });
+  // Consume restored scroll Y set synchronously inside astro:after-swap
+  let restoredY: number | null = null;
+  if (typeof window.__mpRestoredScrollY === 'number') {
+    restoredY = window.__mpRestoredScrollY;
+    delete window.__mpRestoredScrollY;
+    delete window.__mpPendingLangScroll;
+  }
 
-  // Restore scroll immediately before Lenis & ScrollTrigger initialize
-  const restoredY = consumeRestoredScrollY();
   if (restoredY !== null) {
     window.scrollTo({ top: restoredY, behavior: 'instant' });
   }
@@ -97,21 +58,30 @@ export function initMotion() {
     }
 
     lenis.on('scroll', ScrollTrigger.update);
-    gsap.ticker.add((time) => {
+    const onTick = (time: number) => {
       lenis?.raf(time * 1000);
-    });
+    };
+    gsap.ticker.add(onTick);
     gsap.ticker.lagSmoothing(0);
+
+    cleanups.push(() => {
+      gsap.ticker.remove(onTick);
+      lenis?.destroy();
+      lenis = null;
+    });
 
     // Anchor links scroll smoothly via Lenis
     document.querySelectorAll<HTMLAnchorElement>('a[href^="#"]').forEach((anchor) => {
-      anchor.addEventListener('click', (e) => {
+      const onClick = (e: MouseEvent) => {
         const href = anchor.getAttribute('href');
         if (!href || href === '#') return;
         const target = document.querySelector<HTMLElement>(href);
         if (!target || !lenis) return;
         e.preventDefault();
         lenis.scrollTo(target, { offset: -72, duration: 1.2 });
-      });
+      };
+      anchor.addEventListener('click', onClick);
+      cleanups.push(() => anchor.removeEventListener('click', onClick));
     });
   }
 
@@ -131,32 +101,36 @@ export function initMotion() {
     }
   };
 
-  window.addEventListener(
-    'pointermove',
-    (e) => {
-      mouseX = e.clientX;
-      mouseY = e.clientY;
-      if (!rafQueued) {
-        rafQueued = true;
-        requestAnimationFrame(updateRims);
-      }
-    },
-    { passive: true },
-  );
+  const onPointerMove = (e: PointerEvent) => {
+    mouseX = e.clientX;
+    mouseY = e.clientY;
+    if (!rafQueued) {
+      rafQueued = true;
+      requestAnimationFrame(updateRims);
+    }
+  };
+  window.addEventListener('pointermove', onPointerMove, { passive: true });
+  cleanups.push(() => window.removeEventListener('pointermove', onPointerMove));
 
   // 3. Weighted magnetic pull on [data-magnetic] CTAs
   if (!prefersReduced) {
     document.querySelectorAll<HTMLElement>('[data-magnetic]').forEach((el) => {
       const xTo = gsap.quickTo(el, 'x', { duration: 0.5, ease: 'power3.out' });
       const yTo = gsap.quickTo(el, 'y', { duration: 0.5, ease: 'power3.out' });
-      el.addEventListener('pointermove', (e) => {
+      const onMove = (e: PointerEvent) => {
         const r = el.getBoundingClientRect();
         xTo((e.clientX - (r.left + r.width / 2)) * 0.16);
         yTo((e.clientY - (r.top + r.height / 2)) * 0.2);
-      });
-      el.addEventListener('pointerleave', () => {
+      };
+      const onLeave = () => {
         xTo(0);
         yTo(0);
+      };
+      el.addEventListener('pointermove', onMove);
+      el.addEventListener('pointerleave', onLeave);
+      cleanups.push(() => {
+        el.removeEventListener('pointermove', onMove);
+        el.removeEventListener('pointerleave', onLeave);
       });
     });
   }
@@ -187,6 +161,7 @@ export function initMotion() {
     };
     window.addEventListener('scroll', syncNav, { passive: true });
     syncNav();
+    cleanups.push(() => window.removeEventListener('scroll', syncNav));
   }
 
   // 5. 3D mouse-parallax float on Download App Icon
@@ -194,24 +169,29 @@ export function initMotion() {
   if (tiltIcon && !prefersReduced) {
     const rx = gsap.quickTo(tiltIcon, 'rotateX', { duration: 0.6, ease: 'power3.out' });
     const ry = gsap.quickTo(tiltIcon, 'rotateY', { duration: 0.6, ease: 'power3.out' });
-    tiltIcon.addEventListener('pointermove', (e) => {
+    const onMove = (e: PointerEvent) => {
       const r = tiltIcon.getBoundingClientRect();
       const nx = (e.clientX - r.left) / r.width - 0.5;
       const ny = (e.clientY - r.top) / r.height - 0.5;
       rx(-ny * 18);
       ry(nx * 18);
-    });
-    tiltIcon.addEventListener('pointerleave', () => {
+    };
+    const onLeave = () => {
       rx(0);
       ry(0);
+    };
+    tiltIcon.addEventListener('pointermove', onMove);
+    tiltIcon.addEventListener('pointerleave', onLeave);
+    cleanups.push(() => {
+      tiltIcon.removeEventListener('pointermove', onMove);
+      tiltIcon.removeEventListener('pointerleave', onLeave);
     });
   }
 
   // 6. Choreographed GSAP ScrollTrigger Animations
-  const skipTopEntrance = restoredY !== null && restoredY > 120;
+  const skipTopEntrance = restoredY !== null;
   const mm = gsap.matchMedia();
   mm.add('(prefers-reduced-motion: no-preference)', () => {
-    // Hero masked editorial headline entrance (skip when restoring scrolled position after language switch)
     if (!skipTopEntrance) {
       const heroTl = gsap.timeline({ defaults: { ease: 'expo.out' } });
 
@@ -285,7 +265,7 @@ export function initMotion() {
       );
     }
 
-    // Pipeline Scroll-Linked Morphing Instrument (Left steps drive Right sticky viewport!)
+    // Pipeline Scroll-Linked Morphing Instrument
     const stageCards = Array.from(document.querySelectorAll<HTMLElement>('[data-stage-trigger]'));
     const visualPanes = Array.from(document.querySelectorAll<HTMLElement>('[data-stage-visual]'));
     const stageTimeLabel = document.getElementById('stage-hud-time');
@@ -345,8 +325,7 @@ export function initMotion() {
     document.querySelectorAll<HTMLElement>('[data-reveal-group]').forEach((group) => {
       const items = group.querySelectorAll<HTMLElement>('[data-reveal-item]');
       if (!items.length) return;
-      // If user restored scroll past or into this group during a language switch, leave it visible immediately
-      if (restoredY !== null && group.getBoundingClientRect().top < window.innerHeight * 0.92) {
+      if (restoredY !== null && group.getBoundingClientRect().top < window.innerHeight * 0.95) {
         return;
       }
       gsap.from(items, {
@@ -364,11 +343,22 @@ export function initMotion() {
     });
 
     if (restoredY !== null) {
-      requestAnimationFrame(() => {
-        window.scrollTo({ top: restoredY, behavior: 'instant' });
-        lenis?.scrollTo(restoredY, { immediate: true, force: true });
-        ScrollTrigger.refresh();
-      });
+      ScrollTrigger.refresh();
     }
   });
+
+  cleanups.push(() => {
+    mm.revert();
+    ScrollTrigger.getAll().forEach((st) => st.kill());
+  });
+
+  activeCleanup = () => {
+    for (const fn of cleanups) {
+      try {
+        fn();
+      } catch {
+        // ignore
+      }
+    }
+  };
 }

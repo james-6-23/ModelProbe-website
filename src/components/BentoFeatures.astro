@@ -337,56 +337,60 @@ const keyCells = [
 </section>
 
 <script>
-  const stage = document.getElementById('xray-lens-stage');
-  const truthLayer = document.getElementById('xray-truth-layer');
-  const handle = document.getElementById('xray-lens-handle');
+  document.addEventListener('astro:page-load', () => {
+    const stage = document.getElementById('xray-lens-stage');
+    const truthLayer = document.getElementById('xray-truth-layer');
+    const handle = document.getElementById('xray-lens-handle');
 
-  if (stage && truthLayer && handle) {
-    const setLensRatio = (ratio: number) => {
-      const clamped = Math.max(8, Math.min(92, ratio * 100));
-      truthLayer.style.clipPath = `inset(0 ${(100 - clamped).toFixed(2)}% 0 0)`;
-      handle.style.left = `${clamped.toFixed(2)}%`;
-    };
+    if (stage && truthLayer && handle && stage.dataset.bound !== '1') {
+      stage.dataset.bound = '1';
+      const setLensRatio = (ratio: number) => {
+        const clamped = Math.max(8, Math.min(92, ratio * 100));
+        truthLayer.style.clipPath = `inset(0 ${(100 - clamped).toFixed(2)}% 0 0)`;
+        handle.style.left = `${clamped.toFixed(2)}%`;
+      };
 
-    stage.addEventListener('pointermove', (e) => {
-      const rect = stage.getBoundingClientRect();
-      setLensRatio((e.clientX - rect.left) / rect.width);
-    });
-  }
+      stage.addEventListener('pointermove', (e) => {
+        const rect = stage.getBoundingClientRect();
+        setLensRatio((e.clientX - rect.left) / rect.width);
+      });
+    }
 
-  const pruneBtn = document.getElementById('key-matrix-prune-btn');
-  const summaryEl = document.getElementById('key-matrix-summary');
-  const cells = Array.from(document.querySelectorAll<HTMLElement>('.key-led-cell'));
+    const pruneBtn = document.getElementById('key-matrix-prune-btn');
+    const summaryEl = document.getElementById('key-matrix-summary');
+    const cells = Array.from(document.querySelectorAll<HTMLElement>('.key-led-cell'));
 
-  if (pruneBtn && cells.length) {
-    let pruned = false;
-    const origSummary = summaryEl?.textContent || '';
-    const isZh = (document.documentElement.lang || '').startsWith('zh');
+    if (pruneBtn && cells.length && pruneBtn.dataset.bound !== '1') {
+      pruneBtn.dataset.bound = '1';
+      let pruned = false;
+      const origSummary = summaryEl?.textContent || '';
+      const isZh = (document.documentElement.lang || '').startsWith('zh');
 
-    pruneBtn.addEventListener('click', () => {
-      pruned = !pruned;
-      cells.forEach((cell) => {
-        const st = cell.getAttribute('data-key-state');
-        if (st !== 'active') {
-          if (pruned) {
-            cell.classList.add('opacity-15', 'scale-75', 'grayscale');
-          } else {
-            cell.classList.remove('opacity-15', 'scale-75', 'grayscale');
+      pruneBtn.addEventListener('click', () => {
+        pruned = !pruned;
+        cells.forEach((cell) => {
+          const st = cell.getAttribute('data-key-state');
+          if (st !== 'active') {
+            if (pruned) {
+              cell.classList.add('opacity-15', 'scale-75', 'grayscale');
+            } else {
+              cell.classList.remove('opacity-15', 'scale-75', 'grayscale');
+            }
           }
+        });
+
+        pruneBtn.textContent = pruned
+          ? pruneBtn.getAttribute('data-reset-label') || 'Reset'
+          : pruneBtn.getAttribute('data-prune-label') || 'Prune';
+
+        if (summaryEl) {
+          summaryEl.textContent = pruned
+            ? isZh
+              ? '已清洗：18 / 18 有效真活（One-API 格式就绪）'
+              : 'Cleaned: 18 / 18 Active Keys Ready for Export'
+            : origSummary;
         }
       });
-
-      pruneBtn.textContent = pruned
-        ? pruneBtn.getAttribute('data-reset-label') || 'Reset'
-        : pruneBtn.getAttribute('data-prune-label') || 'Prune';
-
-      if (summaryEl) {
-        summaryEl.textContent = pruned
-          ? isZh
-            ? '已清洗：18 / 18 有效真活（One-API 格式就绪）'
-            : 'Cleaned: 18 / 18 Active Keys Ready for Export'
-          : origSummary;
-      }
-    });
-  }
+    }
+  });
 </script>
