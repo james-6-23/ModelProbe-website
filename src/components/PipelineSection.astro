@@ -204,8 +204,8 @@ const isZh = locale === 'zh';
               <div class="space-y-3.5 py-2">
                 <div>
                   <div class="font-mono-tech mb-1 flex justify-between text-xs">
-                    <span class="text-zinc-950 dark:text-white">lane_01 · gpt-5.4</span>
-                    <span class="text-zinc-500 dark:text-zinc-400">TTFT 264ms · 109.2 t/s</span>
+                    <span class="text-zinc-950 dark:text-white">lane_01 · gpt-6.2-astra</span>
+                    <span class="text-zinc-500 dark:text-zinc-400">TTFT 248ms · 118.4 t/s</span>
                   </div>
                   <div class="h-1.5 w-full overflow-hidden rounded-full bg-black/[0.07] dark:bg-white/[0.06]">
                     <div class="h-full w-[88%] rounded-full bg-zinc-950 dark:bg-white"></div>
@@ -214,7 +214,7 @@ const isZh = locale === 'zh';
 
                 <div>
                   <div class="font-mono-tech mb-1 flex justify-between text-xs">
-                    <span class="text-zinc-950 dark:text-white">lane_02 · deepseek-r1</span>
+                    <span class="text-zinc-950 dark:text-white">lane_02 · deepseek-v4-pro</span>
                     <span class="text-amber-600 dark:text-amber-300">429 Retry-After: 1s → Backoff ✓</span>
                   </div>
                   <div class="h-1.5 w-full overflow-hidden rounded-full bg-black/[0.07] dark:bg-white/[0.06]">
@@ -224,7 +224,7 @@ const isZh = locale === 'zh';
 
                 <div>
                   <div class="font-mono-tech mb-1 flex justify-between text-xs">
-                    <span class="text-zinc-950 dark:text-white">lane_03 · claude-opus-4-6</span>
+                    <span class="text-zinc-950 dark:text-white">lane_03 · claude-opus-5-5</span>
                     <span class="text-[#e11d48] dark:text-[#ff453a]">Anomaly Flagged</span>
                   </div>
                   <div class="h-1.5 w-full overflow-hidden rounded-full bg-black/[0.07] dark:bg-white/[0.06]">
@@ -256,17 +256,17 @@ const isZh = locale === 'zh';
               <div class="my-3 rounded-xl border border-rose-500/30 bg-rose-50 p-5 dark:border-[#ff453a]/35 dark:bg-[#ff453a]/[0.06]">
                 <div class="font-mono-tech flex items-center justify-between text-xs">
                   <span class="text-zinc-500 dark:text-zinc-400">requested</span>
-                  <span class="text-zinc-900 line-through dark:text-white">claude-opus-4-6</span>
+                  <span class="text-zinc-900 line-through dark:text-white">claude-opus-5-5</span>
                 </div>
                 <div class="font-mono-tech mt-2.5 flex items-center justify-between text-sm font-semibold">
                   <span class="text-rose-700 dark:text-rose-300">wire_returned</span>
-                  <span class="text-[#e11d48] dark:text-[#ff453a]">claude-3-haiku-20240307</span>
+                  <span class="text-[#e11d48] dark:text-[#ff453a]">claude-haiku-5-5</span>
                 </div>
                 <p class="mt-3 border-t border-rose-500/15 pt-3 text-xs text-rose-900/80 dark:border-[#ff453a]/20 dark:text-zinc-300">
                   {
                     isZh
-                      ? '身份探针回复：“我是 Claude 3 Haiku，由 Anthropic 训练的快速轻量模型。”'
-                      : 'Identity reply: "I am Claude 3 Haiku, a fast compact model by Anthropic."'
+                      ? '身份探针回复：“我是 Claude Haiku 5.5，由 Anthropic 训练的极速轻量模型。”'
+                      : 'Identity reply: "I am Claude Haiku 5.5, a fast compact model by Anthropic."'
                   }
                 </p>
               </div>
